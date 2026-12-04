@@ -1,5 +1,3 @@
-import { rings } from '@dicebear/collection'
-import { createAvatar } from '@dicebear/core'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -13,7 +11,7 @@ import { tree } from 'tree-node-cli'
 import { probeCodeMetrics } from './doctor'
 import tui from './tui'
 import { ProblemLangYml, QuizRoot } from './types'
-import { existsInDir, nanoid8, nothing, readText, readYaml, toolkitPrefix, writeText, writeYaml } from './utils'
+import { existsInDir, nanoid8, nothing, projectDir, readText, readYaml, toolkitPrefix, writeText, writeYaml } from './utils'
 import { packageJson } from './versions'
 import { createZipFromFiles, type FileToArchive } from './zip-creation'
 
@@ -614,12 +612,11 @@ export class Stager {
     }
 
     private async stageFirstToSolve() {
-        await tui.section('Staging first-to-solve avatar', async () => {
-            const path = join(this.stagingDir, 'first-to-solve.svg')
-            const avatar = createAvatar(rings, { seed: this.problem_nm })
-            const svg = avatar.toString()
-            await writeText(path, svg)
-            tui.success(`Generated ${tui.hyperlink(this.stagingDir, 'first-to-solve.svg')}`)
+        await tui.section('Staging first-to-solve icon', async () => {
+            const src = join(projectDir(), 'assets', 'images', 'first-to-solve.svg')
+            const dst = join(this.stagingDir, 'first-to-solve.svg')
+            await cp(src, dst)
+            tui.success(`Staged ${tui.hyperlink(this.stagingDir, 'first-to-solve.svg')}`)
         })
     }
 
