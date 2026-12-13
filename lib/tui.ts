@@ -166,6 +166,10 @@ async function markdown(content: string): Promise<void> {
 
 function yaml(content: any): void {
     const output = YAML.stringify(content, null, 4).trim()
+    if (!process.stdout.isTTY) {
+        print(output)
+        return
+    }
     print(
         highlight(output, {
             language: 'yaml',
@@ -178,6 +182,10 @@ function yaml(content: any): void {
 
 function json(content: any): void {
     const output = JSON.stringify(content, null, 4)
+    if (!process.stdout.isTTY) {
+        print(output)
+        return
+    }
     print(highlight(output, { language: 'json' }))
 }
 
