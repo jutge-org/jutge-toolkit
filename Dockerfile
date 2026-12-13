@@ -1,8 +1,8 @@
-# Image for `jtk quiz run` (Bun + Python 3 + toolkit built from this repo).
+# Image for `jtk quiz run` (Alpine + Bun + Python 3 + toolkit built from this repo).
 #
 # Build (from repository root; Docker Desktop or Engine must be running):
 #
-#   docker build -t jutge-toolkit .
+#   docker build --platform linux/amd64 -t jutge-toolkit .
 #
 # Verify:
 #
@@ -16,16 +16,14 @@
 #
 # ENTRYPOINT is the CLI; append subcommands as with `jtk` (no need for `jtk` or `sh -c`).
 
-FROM ubuntu:24.04
+FROM alpine:3.20
 
-RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+RUN apk add --no-cache \
+        bash \
         ca-certificates \
         curl \
         python3 \
-        python3-minimal \
-        unzip \
-    && rm -rf /var/lib/apt/lists/*
+        unzip
 
 ENV BUN_INSTALL=/root/.bun
 RUN curl -fsSL https://bun.sh/install | bash
@@ -46,4 +44,4 @@ ENTRYPOINT ["bun", "/opt/jutge-toolkit/dist/index.js"]
 CMD ["--help"]
 
 # Optional: extra Python packages for quiz variable scripts, e.g.:
-# RUN apt-get update && apt-get install -y python3-pip && pip3 install --break-system-packages yogi
+# RUN apk add --no-cache py3-pip && pip3 install yogi
