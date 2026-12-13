@@ -399,3 +399,4 @@ From the toolkit CLI:
 - For FillIn with `options`, ensure `correct` is in the `options` list.
 - For Matching, ensure `left` and `right` have the same length and are in matching order.
 - Use variable names in `$name` / `${name}` that are produced by the optional `file.py` script; the script is run with the toolkit’s seed for reproducibility.
+- Ensure that only standard Python3 packages are used in `file.py` scripts and that they do not write to `stdout`.
