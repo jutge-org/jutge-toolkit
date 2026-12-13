@@ -103,9 +103,14 @@ export async function runQuiz(directory: string, seed: number): Promise<QuizRunO
     if (quiz.shuffle) {
         shuffle(quiz.questions)
     }
+    let quizVariables: Record<string, unknown> = {}
+    if (await existsInDir(directory, 'quiz.py')) {
+        const code = await readTextInDir(directory, 'quiz.py')
+        quizVariables = await execPythonCode(code, seed)
+    }
     const output: QuizRunOutput = {
-        title: quiz.title,
-        statement: quiz.statement,
+        title: substitute(quiz.title, quizVariables),
+        statement: substitute(quiz.statement, quizVariables),
         shuffle: quiz.shuffle,
         seed,
         'time-generation': new Date().toISOString(),
@@ -136,7 +141,7 @@ async function buildQuestionOutput(
     }
 
     return {
-        title: item.title,
+        title: substitute(item.title, variables),
         file: item.file,
         score: item.score,
         points: 0,
@@ -171,12 +176,15 @@ function makeFillInQuestionData(question: QuizzFillIn, variables: Record<string,
             ...item,
             correct: substitute(item.correct, variables),
             options: item.options?.map((option: string) => substitute(option, variables)),
+            placeholder:
+                item.placeholder !== undefined ? substitute(item.placeholder, variables) : undefined,
         }
     }
     return {
         ...question,
         items,
         text: substitute(question.text, variables),
+        context: substitute(question.context, variables),
     }
 }
 
@@ -191,6 +199,7 @@ function makeOrderingQuestionData(
         items,
         items_rand,
         text: substitute(question.text, variables),
+        label: substitute(question.label, variables),
     }
 }
 
@@ -209,10 +218,11 @@ function makeMatchingQuestionData(
         left_rand,
         right_rand,
         text: substitute(question.text, variables),
+        labels: question.labels.map((label: string) => substitute(label, variables)),
     }
 }
 
-function processChoicesWithVariables<T extends { text: string }>(
+function processChoicesWithVariables<T extends { text: string; hint?: string }>(
     choices: T[],
     variables: Record<string, unknown>,
     shuffleChoices: boolean,
@@ -220,6 +230,7 @@ function processChoicesWithVariables<T extends { text: string }>(
     const processed = choices.map((item) => ({
         ...item,
         text: substitute(item.text, variables),
+        hint: item.hint !== undefined ? substitute(item.hint, variables) : undefined,
     }))
     return shuffleChoices ? shuffle(processed) : processed
 }

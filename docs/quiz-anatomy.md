@@ -87,7 +87,7 @@ questions:
 
 ## Question types
 
-Each question is stored in a YAML file whose name matches the `file` field in `quiz.yml` (e.g. `question.yml`). The file must contain a `type` field that identifies the kind of question. Variable substitution applies to text fields and options when a corresponding `.py` file exists. All question types support an optional `hide_score` (default `false`) and an optional `partial_answer` (default `false`).
+Each question is stored in a YAML file whose name matches the `file` field in `quiz.yml` (e.g. `question.yml`). The file must contain a `type` field that identifies the kind of question. Variable substitution applies to every user-visible string in the question (and the question `title` in `quiz.yml`) when a corresponding `file.py` exists; see [Variable substitution](#variable-substitution-py-files). All question types support an optional `hide_score` (default `false`) and an optional `partial_answer` (default `false`).
 
 The `partial_answer` option is set per question in the question YAML:
 
@@ -154,7 +154,7 @@ choices:
 One or more blanks in a text or code block. Each blank is identified by a placeholder (e.g. `S1`, `XXXX`) and has a correct answer and optional options (dropdown). If `options` are given, the correct answer must be one of them.
 
 - `text`: Question or instructions (supports variables).
-- `context`: Text containing placeholders (e.g. `S1`, `S2`, `XXXX`). Placeholders are the keys in `items`.
+- `context`: Text containing placeholders (e.g. `S1`, `S2`, `XXXX`). Placeholders are the keys in `items`. Supports variables.
 - `items`: Map from placeholder name to an item object:
     - `correct`: Correct answer (string).
     - `options` (optional): List of strings; if present, the blank is shown as a dropdown and `correct` must be in this list.
@@ -330,7 +330,9 @@ If a question file is named `example.yml`, the toolkit looks for `example.py` in
 
 1. The Python script is run with a given `seed` (passed as an argument by the toolkit) so that the run is reproducible.
 2. The script’s global variables (that are JSON-serializable and whose names do not start with `__`) are collected.
-3. In the question YAML, any string field that supports substitution can use `$name` or `${name}` to be replaced by the value of `name`.
+3. Every user-visible string in `example.yml` is substituted, as is the matching question `title` in `quiz.yml`. Use `$name` or `${name}` for the value of `name`.
+
+Optional `quiz.py` in the same directory as `quiz.yml` provides variables for the quiz `title` and `statement` in `quiz.yml` (same seed and rules as question scripts).
 
 This allows different runs to show different numbers or options while keeping the same correct answer (e.g. “What is $a + $b?” with `a` and `b` random and one choice `$s1 = a + b` marked correct).
 
