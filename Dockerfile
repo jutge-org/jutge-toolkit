@@ -1,3 +1,21 @@
+# Image for `jtk quiz run` (Bun + Python 3 + toolkit built from this repo).
+#
+# Build (from repository root; Docker Desktop or Engine must be running):
+#
+#   docker build -t jutge-toolkit .
+#
+# Verify:
+#
+#   docker run --rm jutge-toolkit --version
+#
+# Run a quiz (mount the quiz language directory, e.g. .../my-quiz.pbm/en):
+#
+#   docker run --rm \
+#     -v "/path/to/your/quiz/en:/quiz:ro" \
+#     jutge-toolkit quiz run -d /quiz -f json > output.json
+#
+# ENTRYPOINT is the CLI; append subcommands as with `jtk` (no need for `jtk` or `sh -c`).
+
 FROM ubuntu:24.04
 
 RUN apt-get update \
