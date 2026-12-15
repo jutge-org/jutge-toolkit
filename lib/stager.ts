@@ -101,7 +101,6 @@ export class Stager {
         await this.computeCodeMetrics(language)
         await this.makeTarFiles_Std(language)
         await this.stageProblemFiles_Std(language)
-        await this.stageAwards(language)
         await this.stageStatements(language)
         await this.stageZip_Std(language)
     }
@@ -110,7 +109,6 @@ export class Stager {
         await this.prepareStatements_Game(language)
         await this.computeCodeMetrics(language)
         await this.stageProblemFiles_Game(language)
-        await this.stageAwards(language)
         await this.stageStatements(language)
         await this.stageZip_Game(language)
         await this.stageViewer(language)
@@ -576,24 +574,6 @@ export class Stager {
         await cp(join(this.workDirLang, `handler.yml`), join(dst, `handler.yml`))
         await cp(join(this.workDirLang, `problem.${language}.yml`), join(dst, `problem.yml`))
         tui.success(`Problem staged to ${tui.hyperlink(this.stagingDirLang, 'problem.pbm')}`)
-    }
-
-    private async stageAwards(language: string) {
-        await tui.section('Staging awards', async () => {
-            // we overwrite all awards without language suffix
-            let count = 0
-            for (const file of ['award.png', 'award.txt']) {
-                if (await existsInDir(this.workDirLang, file)) {
-                    await cp(join(this.workDirLang, file), join(this.stagingDir, file))
-                    count++
-                }
-            }
-            if (count > 0) {
-                tui.success(`Staged ${count} award file(s)`)
-            } else {
-                tui.warning('No award files found')
-            }
-        })
     }
 
     private async stageStatements(language: string) {

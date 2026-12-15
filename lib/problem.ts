@@ -1,7 +1,6 @@
 // TODO: add AbstractProblem class that has child Problems (and they an have AbstractProblem as parent)
 
 import { exists, glob } from 'fs/promises'
-import { imageSizeFromFile } from 'image-size/fromFile'
 import { basename, join, normalize, sep } from 'path'
 import tui from './tui'
 import { existsInDir, nothing, readYamlInDir } from './utils'
@@ -51,7 +50,6 @@ export class Problem {
                 await this.loadTestcases()
                 await this.loadScores()
             }
-            await this.loadAwards()
         })
 
         let errors = false
@@ -342,22 +340,4 @@ export class Problem {
         }
     }
 
-    private async loadAwards() {
-        await tui.section('Loading awards', async () => {
-            if (await exists(join(this.directory, 'award.html'))) {
-                tui.success(tui.hyperlink(this.directory, 'award.html') + ' found')
-            } else {
-                tui.warning('award.html not found')
-            }
-
-            if (await exists(join(this.directory, 'award.png'))) {
-                tui.success(tui.hyperlink(this.directory, 'award.png') + ' found')
-                const dimensions = await imageSizeFromFile(join(this.directory, 'award.png'))
-                await tui.image(join(this.directory, 'award.png'), 6, 3)
-                tui.print(`${dimensions.width}x${dimensions.height}`)
-            } else {
-                tui.warning('award.png not found')
-            }
-        })
-    }
 }

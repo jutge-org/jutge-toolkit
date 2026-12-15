@@ -1,6 +1,6 @@
 
 type: OpenQuestion
 
-text: Talk about yourself.  ![](FIG_DIR/award.png)
+text: Talk about yourself.  ![](FIG_DIR/some-image.png)
 
 placeholder: 'My name is **$name** and I want to pass this course.'

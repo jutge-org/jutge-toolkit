@@ -29,8 +29,6 @@ In particular, Jutge<sup>AI</sup> features can assist in:
 
     - You can create new test case generators to extend the existing test suite.
 
-    - You can generate `award.png` and `award.html` files for the problem.
-
 As in any other use of AI and LLMs, it is important to review and validate the generated content to ensure its correctness and quality. Treat the generated content as a first draft that needs to be refined and validated.
 
 # Jutge<sup>AI</sup> models

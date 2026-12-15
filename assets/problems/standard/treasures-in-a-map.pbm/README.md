@@ -4,7 +4,6 @@
 
 - Standard problem: read input and write output
 - Statements in multiple languages
-- Award in .`png` 
 - Random testcases generators
 
 ## Abstract

@@ -1,5 +1,5 @@
 /**
- * This file has been automatically generated at 2026-11-01T12:38:46.749Z
+ * This file has been automatically generated at 2026-12-15T08:33:06.093Z
  *
  * Name:    Jutge API
  * Version: 2.0.0
@@ -32,6 +32,7 @@ export type CredentialsOut = {
     expiration: Iso8601Date
     user_uid: string
     error: string
+    days_until_password_expiration: number // Calendar days until the password must be changed
 }
 
 export type CredentialsWithUsernameIn = {
@@ -85,6 +86,38 @@ export type ConfirmChangeEmailIn = {
     recaptcha_token: string
 }
 
+export type ReadyExamsUser = {
+    name: string // Display name of the user
+    administrator: boolean // Whether the user is a Jutge administrator
+    instructor: boolean // Whether the user is an instructor
+    username: string | null
+}
+
+export type ReadyExam = {
+    exam_key: string // Unique key for the exam, in the format "username:exam_nm"
+    title: string // Title of the exam
+    place: string // Place where the exam t
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    time_start: Iso8601Date | null
+    running_time: number // Nomimal running time of the exam (in minutes)
+    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
+    contest: boolean // Whether the exam is a contest
+    role: string // How the user may enter this exam: `participant` (student), `controller` (course owner or tutor), or `administrator` (Jutge admin without course control)
+}
+
+export type GetReadyExamsOut = {
+    exams: ReadyExam[]
+    user: ReadyExamsUser
+}
+
+export type Status = {
+    can_submit: boolean // Whether submissions are currently accepted.
+    message: string // Status message shown with the submission gate.
+}
+
 export type Time = {
     full_time: string
     int_timestamp: number
@@ -127,13 +160,13 @@ export type RequestInformation = {
 
 export type TranslationIn = {
     text: string // Text to translate.
-    from: string // Source language code (ISO 639-1), or "auto" to detect it.
-    to: string // Target language code (ISO 639-1).
+    source: string // Source language code (ISO 639-1), or "auto" to detect it.
+    target: string // Target language code (ISO 639-1).
 }
 
 export type TranslationOut = {
     text: string // Translated text.
-    from: string // Source language code used. Detected when the request used "auto".
+    source: string // Source language code used. Detected when the request used "auto".
 }
 
 export type Language = {
@@ -283,6 +316,10 @@ export type AbstractProblemSuppl = {
 
 export type AbstractProblemSuppls = Record<string, AbstractProblemSuppl>
 
+export type AvailableCompilers = {
+    compiler_ids: string[]
+}
+
 export type ProblemSuppl = {
     compilers_with_ac: string[]
     proglangs_with_ac: string[]
@@ -422,6 +459,7 @@ export type Submission = {
     veredict_info: string | null
     veredict_publics: string | null
     ok_publics_but_wrong: number
+    score: string | null
 }
 
 export type NewSubmissionIn = {
@@ -553,6 +591,201 @@ export type DebugInformation = {
     directories: DebugDirectories | null
 }
 
+export type QuizChoice = {
+    id: string
+    text: string // Markdown
+}
+
+export type QuizItem = QuizChoice
+
+export type QuizBlank = {
+    id: string // Placeholder key in the fill-in context
+    maxlength: number
+    placeholder: string | null
+    options: string[] | null
+}
+
+export type QuizQuestionBodySingleChoice = {
+    type: string
+    choices: QuizChoice[]
+}
+
+export type QuizQuestionBodyMultipleChoice = {
+    type: string
+    choices: QuizChoice[]
+}
+
+export type QuizQuestionBodyFillIn = {
+    type: string
+    context: string // Markdown. Blank ids appear as placeholders.
+    blanks: QuizBlank[]
+}
+
+export type QuizQuestionBodyOrdering = {
+    type: string
+    label: string
+    items: QuizChoice[]
+}
+
+export type QuizQuestionBodyMatching = {
+    type: string
+    labels: string[] // Column headings for the left and right lists, in order. Exactly two strings (fixed-length array, not a tuple).
+    left: QuizChoice[]
+    right: QuizChoice[]
+}
+
+export type QuizQuestionBodyOpenQuestion = {
+    type: string
+    placeholder: string
+}
+
+export type QuizQuestionBody =
+    | QuizQuestionBodySingleChoice
+    | QuizQuestionBodyMultipleChoice
+    | QuizQuestionBodyFillIn
+    | QuizQuestionBodyOrdering
+    | QuizQuestionBodyMatching
+    | QuizQuestionBodyOpenQuestion
+
+export type QuizAnswerSingleChoice = {
+    type: string
+    choice_id: string | null
+}
+
+export type QuizAnswerMultipleChoice = {
+    type: string
+    choice_ids: string[]
+}
+
+export type QuizAnswerFillIn = {
+    type: string
+    blanks: Record<string, string>
+}
+
+export type QuizAnswerOrdering = {
+    type: string
+    item_ids: string[]
+}
+
+export type QuizAnswerMatchingPair = {
+    left_id: string
+    right_id: string
+}
+
+export type QuizAnswerMatching = {
+    type: string
+    pairs: QuizAnswerMatchingPair[]
+}
+
+export type QuizAnswerOpenQuestion = {
+    type: string
+    text: string
+}
+
+export type QuizAnswer =
+    | QuizAnswerSingleChoice
+    | QuizAnswerMultipleChoice
+    | QuizAnswerFillIn
+    | QuizAnswerOrdering
+    | QuizAnswerMatching
+    | QuizAnswerOpenQuestion
+
+export type QuizBlankFeedback = {
+    id: string
+    value: string
+    correct: boolean
+}
+
+export type QuizPairFeedback = {
+    left_id: string
+    right_id: string
+    correct: boolean
+}
+
+export type QuizFeedbackSingleChoice = {
+    type: string
+    choice_id: string | null
+    hint: string | null
+}
+
+export type QuizFeedbackMultipleChoice = QuizAnswerMultipleChoice
+
+export type QuizFeedbackFillIn = {
+    type: string
+    blanks: QuizBlankFeedback[]
+}
+
+export type QuizFeedbackOrdering = QuizAnswerOrdering
+
+export type QuizFeedbackMatching = {
+    type: string
+    pairs: QuizPairFeedback[]
+}
+
+export type QuizFeedbackOpenQuestion = QuizAnswerOpenQuestion
+
+export type QuizFeedback =
+    | QuizFeedbackSingleChoice
+    | QuizAnswerMultipleChoice
+    | QuizFeedbackFillIn
+    | QuizAnswerOrdering
+    | QuizFeedbackMatching
+    | QuizAnswerOpenQuestion
+
+export type QuizQuestion = {
+    id: string // Question file basename from quiz.yml
+    index: number // Zero-based position in this attempt
+    title: string
+    text: string // Markdown
+    partial_credit: boolean
+    max_score: number | null
+    q: QuizQuestionBody
+    draft: QuizAnswer | null
+    feedback: QuizFeedback | null
+    earned: number | null
+}
+
+export type QuizAttemptState = string | string
+
+export type QuizAttempt = {
+    problem_id: string
+    submission_id: string // Exam submission id while in an exam
+    state: QuizAttemptState
+    title: string
+    statement: string // Markdown. Images use jutge-quiz-figure:<file>.
+    annotation: string | null
+    questions: QuizQuestion[]
+    score: number | null
+    veredict: string | null
+    time_in: Iso8601Date
+    time_out: Iso8601Date | null
+}
+
+export type QuizOverviewReason = string | string | string
+
+export type QuizOverview = {
+    problem_id: string
+    title: string
+    statement: string // Markdown. Images use jutge-quiz-figure:<file>.
+    open_submission_id: string | null
+    can_start: boolean
+    reason: QuizOverviewReason
+}
+
+export type QuizStartOut = NewSubmissionOut
+
+export type QuizAnswerEntry = {
+    id: string
+    answer: QuizAnswer
+}
+
+export type QuizAnswersIn = {
+    problem_id: string
+    submission_id: string
+    annotation: string
+    answers: QuizAnswerEntry[]
+}
+
 export type BriefCourse = {
     course_nm: string
     title: string | null
@@ -606,40 +839,34 @@ export type Passcode = {
     passcode: string
 }
 
-export type ReadyExam = {
-    exam_key: string // Unique key for the exam, in the format "username:exam_nm"
-    title: string
-    place: string
-    description: string
-    exp_time_start: Iso8601Date
-    running_time: number
-    contest: boolean
-}
-
 export type RunningExamProblem = {
-    problem_nm: string
+    problem_nm: string // Problem name
     icon: string | null
     caption: string | null
     weight: number | null
 }
 
 export type RunningExamDocument = {
-    document_nm: string
-    title: string
-    description: string
+    document_nm: string // Document name
+    title: string // Title of the document
+    description: string // Description of the document
+    type: string // The type of the document: pdf|zip
 }
 
 export type RunningExam = {
-    title: string
-    description: string
-    instructions: string
+    title: string // Title of the exam
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    instructions: string // Instructions of the exam (placeholder text if the exam has not started yet)
     time_start: Iso8601Date | null
-    exp_time_start: Iso8601Date
-    running_time: number
-    contest: number
-    problems: RunningExamProblem[]
-    compilers: string[]
-    documents: RunningExamDocument[]
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    extra_minutes: number // Extra time granted to this user for the exam (in minutes)
+    running_time: number // Nomimal running time of the exam (in minutes)
+    contest: number // Whether the exam is a contest
+    problems: RunningExamProblem[] // Problems of the exam (empty if the exam has not started yet)
+    compilers: string[] // Compiler IDs allowed in the exam (empty if the exam has not started yet)
+    documents: RunningExamDocument[] // Documents attached to the exam (empty if the exam has not started yet)
 }
 
 export type StudentExamCourse = {
@@ -694,17 +921,6 @@ export type AbstractStatus = {
     status: string
 }
 
-export type Status = {
-    problem_id: string
-    problem_nm: string
-    nb_submissions: number
-    nb_pending_submissions: number
-    nb_accepted_submissions: number
-    nb_rejected_submissions: number
-    nb_scored_submissions: number
-    status: string
-}
-
 export type Award = {
     award_id: string
     time: Iso8601Date
@@ -742,6 +958,100 @@ export type TradingCard = {
 
 export type TradingCards = TradingCard[]
 
+export type StudentEmail = {
+    email: string // Email of the student
+}
+
+export type BanStudent = {
+    email: string // Email of the student
+    reason_ban: string // Reason the student is banned
+}
+
+export type ExamMinutes = {
+    minutes: number // Minutes to add. A negative value removes time.
+    reason_inc: string // Reason for the time change, appended to the existing reason
+}
+
+export type StudentMinutes = {
+    email: string // Email of the student
+    minutes: number // Minutes to add. A negative value removes time.
+    reason_inc: string // Reason for the time change, appended to the existing reason
+}
+
+export type ExamctlProblem = RunningExamProblem
+
+export type ExamctlDocument = RunningExamDocument
+
+export type ExamCtl = {
+    key: string // Unique key for the exam, in the format "username:exam_nm"
+    status: string // waiting, started, or finished
+    time_end_max: Iso8601Date | null
+    time_end_min: Iso8601Date | null
+    time_end_avg: Iso8601Date | null
+    time_end_mode: Iso8601Date | null
+    title: string // Title of the exam
+    place: string // Place of the exam
+    description: string // Description of the exam in Markdown format
+    course_name: string // Title of the course this exam belongs to
+    instructor_name: string // Name of the instructor who owns this exam
+    password: string | null
+    starter_name: string | null
+    starter_email: string | null
+    instructions: string // Instructions of the exam (placeholder text if the exam has not started yet)
+    time_start: Iso8601Date | null
+    exp_time_start: Iso8601Date // Expected start time of the exam
+    running_time: number // Nomimal running time of the exam (in minutes)
+    contest: number // Whether the exam is a contest
+    problems: RunningExamProblem[] // Problems of the exam (empty if the exam has not started yet)
+    compilers: string[] // Compiler IDs allowed in the exam (empty if the exam has not started yet)
+    documents: RunningExamDocument[] // Documents attached to the exam (empty if the exam has not started yet)
+}
+
+export type RosterStudent = {
+    email: string // Email of the student
+    name: string // Name of the student
+    start_time: Iso8601Date | null
+    end_time: Iso8601Date | null
+    entered: number // Whether the student has entered the exam
+    finished: number // Whether the student has finished
+    banned: number // Whether the student is banned
+    invited: number // Whether the student is invited
+    submission_ips: string[] // Distinct submission IP addresses
+    login_ips: string[] // Distinct login IP addresses
+}
+
+export type SubmissionLimit = {
+    limit: number // Maximum number of submissions to return
+}
+
+export type LatestSubmission = {
+    submission_id: string // Submission id
+    exam_submission_id: string | null
+    email: string // Email of the student
+    name: string // Name of the student
+    problem: string // Problem name
+    verdict: string | null
+    verdict_info: string | null
+    time_in: Iso8601Date // Submission time
+    problem_id: string // Problem id
+    compiler_id: string // Compiler id
+}
+
+export type MultipleIpLogin = {
+    ip: string // Login IP address
+    at: Iso8601Date // Login time
+}
+
+export type MultipleIpUser = {
+    email: string // Email of the student
+    name: string // Name of the student
+    ips: MultipleIpLogin[] // Login IP addresses and times
+}
+
+export type ChangeCode = {
+    code: string // New exam code (shared by all students to access the exam)
+}
+
 export type EnrolledStudent = {
     name: string
     email: string
@@ -771,6 +1081,7 @@ export type TutorSubmission = {
     veredict_info: string | null
     veredict_publics: string | null
     ok_publics_but_wrong: number
+    score: string | null
     exam_submission_id: string | null
 }
 
@@ -1102,6 +1413,7 @@ export type ProblemAnonymousSubmission = {
     verdict: string
     compiler_id: string
     proglang: string
+    score: string | null
 }
 
 export type ShareWithInp = {
@@ -1187,6 +1499,33 @@ export type SubmitMatchIn = {
     players: SubmitMatchPlayer[]
 }
 
+export type ArenaQueueItem = {
+    exam_submission_id: string // Exam-scoped submission id
+    name: string // Name of the participant
+    problem_nm: string // Problem name
+    caption: string | null
+    verdict: string | null
+    compiler_id: string // Compiler id
+    time_in: Iso8601Date // Submission time
+}
+
+export type ArenaContest = {
+    title: string // Title of the contest
+    exp_time_start: Iso8601Date // Expected start time
+    running_time: number // Running time in minutes
+    username: string // Username of the contest owner
+    exam_nm: string // Exam name of the contest
+    course_name: string // Title of the course this contest belongs to
+    instructor_name: string // Name of the instructor who owns this contest
+}
+
+export type ArenaContests = ArenaContest[]
+
+export type ArenaRankingIn = {
+    username: string // Username of the contest owner
+    exam_nm: string // Exam name of the contest
+}
+
 export type InstructorEntry = {
     username: string
     name: string
@@ -1194,6 +1533,78 @@ export type InstructorEntry = {
 }
 
 export type InstructorEntries = InstructorEntry[]
+
+export type LlmUsageAuditEntry = {
+    id: string
+    created_at: Iso8601Date
+    model: string
+    label: string
+    duration: number
+    input_tokens: number
+    output_tokens: number
+    finish_reason: string
+}
+
+export type InstructorAiUsageByModel = {
+    model: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    estimated_text_cost_usd: number | null
+}
+
+export type InstructorAiUsageByLabel = {
+    label: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    estimated_text_cost_usd: number | null
+}
+
+export type InstructorAiUsageRow = {
+    user_id: string
+    username: string
+    name: string
+    email: string
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    image_requests: number // Requests with finish_reason `image` (output_tokens counts images generated).
+    estimated_text_cost_usd: number // Sum of text-model costs from OpenRouter prices at report time.
+    first_request_at: Iso8601Date | null
+    last_request_at: Iso8601Date | null
+    by_model: InstructorAiUsageByModel[]
+    by_label: InstructorAiUsageByLabel[]
+    entries: LlmUsageAuditEntry[] // Full audit log lines, newest first. Only present when include_entries is true.
+}
+
+export type InstructorAiUsageTotals = {
+    instructor_count: number // All instructors on the platform (or the single user when user_id is set).
+    instructors_with_usage: number // Instructors with at least one audit row in this report.
+    requests: number
+    input_tokens: number
+    output_tokens: number
+    image_requests: number
+    estimated_text_cost_usd: number
+}
+
+export type InstructorAiUsageReport = {
+    generated_at: string // ISO timestamp when this report was built.
+    start: string | null
+    end: string | null
+    prices_fetched_at: string // When OpenRouter text model prices were fetched for cost estimates.
+    models_without_pricing: string[] // Known text models for which OpenRouter returned no pricing (cost estimates exclude these).
+    models_in_usage_without_pricing: string[] // Models that appear in the audit log but have no text token pricing in this report.
+    instructors: InstructorAiUsageRow[]
+    totals: InstructorAiUsageTotals
+}
+
+export type GetInstructorAiUsageInput = {
+    start: string // Inclusive ISO date/time lower bound on created_at.
+    end: string // Exclusive ISO date/time upper bound on created_at.
+    user_id: string // Return only this instructor (must have instructor flag).
+    include_entries: boolean // Include per-request audit rows under each instructor (can be large).
+}
 
 export type AdminCourseInstructor = {
     username: string | null
@@ -1386,35 +1797,35 @@ export interface Download {
 // Exceptions
 
 export class UnauthorizedError extends Error {
-    name: string = 'UnauthorizedError'
-    constructor(public message: string = 'Unauthorized') {
+    name: string = "UnauthorizedError"
+    constructor(public message: string = "Unauthorized") {
         super(message)
     }
 }
 
 export class InfoError extends Error {
-    name: string = 'InfoError'
+    name: string = "InfoError"
     constructor(public message: string) {
         super(message)
     }
 }
 
 export class NotFoundError extends Error {
-    name: string = 'NotFoundError'
+    name: string = "NotFoundError"
     constructor(public message: string) {
         super(message)
     }
 }
 
 export class InputError extends Error {
-    name: string = 'InputError'
+    name: string = "InputError"
     constructor(public message: string) {
         super(message)
     }
 }
 
 export class ProtocolError extends Error {
-    name: string = 'ProtocolError'
+    name: string = "ProtocolError"
     constructor(public message: string) {
         super(message)
     }
@@ -1448,7 +1859,7 @@ export class JutgeApiClient {
      * This is a metadata included in the request that identifies the client making the call to the server)
      * You should set this to a value that identifies your client, such as the name of the client and its version.
      **/
-    userAgent: string = 'typescript-client'
+    userAgent: string = "typescript-client"
 
     /** Client TTL values (in seconds) */
     clientTTLs: Map<string, number> = new Map()
@@ -1457,11 +1868,11 @@ export class JutgeApiClient {
     private cache: Map<string, CacheEntry> = new Map()
 
     /** URL to talk with the API */
-    JUTGE_API_URL = process.env.JUTGE_API_URL || 'https://api.jutge.org/api'
+    JUTGE_API_URL = process.env.JUTGE_API_URL || "https://api.jutge.org/api"
 
     /** Headers to include in the API requests */
     headers: Record<string, string> = {
-        ...(process.env.JUTGE_DOMAIN ? { 'x-forwarded-host': process.env.JUTGE_DOMAIN } : {}),
+        ...(process.env.JUTGE_DOMAIN ? { "x-forwarded-host": process.env.JUTGE_DOMAIN } : {}),
     }
 
     /** Meta information */
@@ -1495,40 +1906,40 @@ export class JutgeApiClient {
             const key = JSON.stringify({ func, input })
             const entry = this.cache.get(key)
             if (entry !== undefined) {
-                if (this.logCache) console.log('found')
+                if (this.logCache) console.log("found")
                 const ttl = this.clientTTLs.get(func)!
                 if (entry.epoch + ttl * 1000 > new Date().valueOf()) {
-                    if (this.logCache) console.log('used')
+                    if (this.logCache) console.log("used")
                     return [entry.output, entry.ofiles]
                 } else {
-                    if (this.logCache) console.log('expired')
+                    if (this.logCache) console.log("expired")
                     this.cache.delete(key)
                 }
             }
         }
-        if (this.logCache) console.log('fetch')
+        if (this.logCache) console.log("fetch")
 
         // prepare form
         const iform = new FormData()
         const idata = { func, input, meta: this.meta, userAgent: this.userAgent }
-        iform.append('data', JSON.stringify(idata))
+        iform.append("data", JSON.stringify(idata))
         for (const index in ifiles) iform.append(`file_${index}`, ifiles[index])
 
         // send request
         const response = await fetch(this.JUTGE_API_URL, {
-            method: 'POST',
+            method: "POST",
             body: iform,
             headers: this.headers,
         })
 
         // process response
-        const contentType = response.headers.get('content-type')?.split(';')[0].toLowerCase()
-        if (contentType !== 'multipart/form-data') {
-            throw new ProtocolError('The content type is not multipart/form-data')
+        const contentType = response.headers.get("content-type")?.split(";")[0].toLowerCase()
+        if (contentType !== "multipart/form-data") {
+            throw new ProtocolError("The content type is not multipart/form-data")
         }
 
         const oform = await response.formData()
-        const odata = oform.get('data')
+        const odata = oform.get("data")
         const { output, error, duration, operation_id, time } = JSON.parse(odata as string)
 
         if (error) {
@@ -1550,7 +1961,7 @@ export class JutgeApiClient {
 
         // update cache
         if (caching) {
-            if (this.logCache) console.log('saved')
+            if (this.logCache) console.log("saved")
             const key = JSON.stringify({ func, input })
             this.cache.set(key, { output, ofiles, epoch: new Date().valueOf() })
         }
@@ -1560,14 +1971,14 @@ export class JutgeApiClient {
 
     /** Function that throws the exception received through the API */
     throwError(error: Record<string, any>, operation_id: string | undefined) {
-        const message = error.message || 'Unknown error'
-        if (error.name === 'UnauthorizedError') {
+        const message = error.message || "Unknown error"
+        if (error.name === "UnauthorizedError") {
             throw new UnauthorizedError(message)
-        } else if (error.name === 'InfoError') {
+        } else if (error.name === "InfoError") {
             throw new InfoError(message)
-        } else if (error.name === 'NotFoundError') {
+        } else if (error.name === "NotFoundError") {
             throw new NotFoundError(message)
-        } else if (error.name === 'InputError') {
+        } else if (error.name === "InputError") {
             throw new InputError(message)
         } else {
             throw new Error(message)
@@ -1577,7 +1988,7 @@ export class JutgeApiClient {
     /** Simple login setting meta */
 
     async login({ email, password }: { email: string; password: string }): Promise<CredentialsOut> {
-        const [credentials, _] = await this.execute('auth.login', { email, password })
+        const [credentials, _] = await this.execute("auth.login", { email, password })
         if (credentials.error) throw new UnauthorizedError(credentials.error)
         this.meta = { token: credentials.token, user_uid: credentials.user_uid }
         return credentials
@@ -1595,7 +2006,7 @@ export class JutgeApiClient {
         exam: string
         exam_password: string
     }): Promise<CredentialsOut> {
-        const [credentials, _] = await this.execute('auth.loginExam', { email, password, exam, exam_password })
+        const [credentials, _] = await this.execute("auth.loginExam", { email, password, exam, exam_password })
         if (credentials.error) throw new UnauthorizedError(credentials.error)
         this.meta = { token: credentials.token, user_uid: credentials.user_uid }
         return credentials
@@ -1603,13 +2014,13 @@ export class JutgeApiClient {
 
     /** Simple logout */
     async logout(): Promise<void> {
-        await this.execute('auth.logout', null)
+        await this.execute("auth.logout", null)
         this.meta = null
     }
 
     /** Clear the contents of the cache */
     clearCache() {
-        if (this.logCache) console.log('clear')
+        if (this.logCache) console.log("clear")
         this.cache = new Map()
     }
 
@@ -1648,6 +2059,7 @@ export class JutgeApiClient {
     readonly tutor: Module_tutor
     readonly instructor: Module_instructor
     readonly games: Module_games
+    readonly arena: Module_arena
     readonly admin: Module_admin
 
     constructor() {
@@ -1661,23 +2073,25 @@ export class JutgeApiClient {
         this.tutor = new Module_tutor(this)
         this.instructor = new Module_instructor(this)
         this.games = new Module_games(this)
+        this.arena = new Module_arena(this)
         this.admin = new Module_admin(this)
 
-        this.clientTTLs.set('misc.getAvatarPacks', 3600)
-        this.clientTTLs.set('misc.getExamIcons', 3600)
-        this.clientTTLs.set('misc.getDemosForCompiler', 3600)
-        this.clientTTLs.set('tables.get', 3600)
-        this.clientTTLs.set('tables.getLanguages', 3600)
-        this.clientTTLs.set('tables.getCountries', 3600)
-        this.clientTTLs.set('tables.getCompilers', 3600)
-        this.clientTTLs.set('tables.getDrivers', 3600)
-        this.clientTTLs.set('tables.getVerdicts', 3600)
-        this.clientTTLs.set('tables.getProglangs', 3600)
-        this.clientTTLs.set('tables.getTimezones', 3600)
-        this.clientTTLs.set('courses.indexPublic', 300)
-        this.clientTTLs.set('problems.getAllAbstractProblems', 3600)
-        this.clientTTLs.set('problems.getAllAbstractProblemsRaw', 3600)
-        this.clientTTLs.set('problems.getSomeAbstractProblems', 600)
+        this.clientTTLs.set("misc.getAvatarPacks", 3600)
+        this.clientTTLs.set("misc.getExamIcons", 3600)
+        this.clientTTLs.set("misc.getDemosForCompiler", 3600)
+        this.clientTTLs.set("tables.get", 3600)
+        this.clientTTLs.set("tables.getLanguages", 3600)
+        this.clientTTLs.set("tables.getCountries", 3600)
+        this.clientTTLs.set("tables.getCompilers", 3600)
+        this.clientTTLs.set("tables.getDrivers", 3600)
+        this.clientTTLs.set("tables.getVerdicts", 3600)
+        this.clientTTLs.set("tables.getProglangs", 3600)
+        this.clientTTLs.set("tables.getTimezones", 3600)
+        this.clientTTLs.set("courses.indexPublic", 300)
+        this.clientTTLs.set("problems.getAllAbstractProblems", 3600)
+        this.clientTTLs.set("problems.getAllAbstractProblemsRaw", 3600)
+        this.clientTTLs.set("problems.getSomeAbstractProblems", 600)
+        this.clientTTLs.set("problems.getAvailableCompilers", 300)
     }
 }
 
@@ -1696,66 +2110,66 @@ class Module_clients {
     /**
      * Get Python client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async python(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.python', null)
+        const [output, ofiles] = await this.root.execute("clients.python", null)
         return ofiles[0]
     }
 
     /**
      * Get TypeScript client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async typescript(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.typescript', null)
+        const [output, ofiles] = await this.root.execute("clients.typescript", null)
         return ofiles[0]
     }
 
     /**
      * Get JavaScript client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async javascript(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.javascript', null)
+        const [output, ofiles] = await this.root.execute("clients.javascript", null)
         return ofiles[0]
     }
 
     /**
      * Get Java client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async java(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.java', null)
+        const [output, ofiles] = await this.root.execute("clients.java", null)
         return ofiles[0]
     }
 
     /**
      * Get Cpp client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async cpp(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.cpp', null)
+        const [output, ofiles] = await this.root.execute("clients.cpp", null)
         return ofiles[0]
     }
 
     /**
      * Get PHP client.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async php(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('clients.php', null)
+        const [output, ofiles] = await this.root.execute("clients.php", null)
         return ofiles[0]
     }
 }
@@ -1775,13 +2189,13 @@ class Module_auth {
     /**
      * Login: Get an access token.
      *
-     * Returns a token on success. Throws UnauthorizedError on failure.
+     * Returns a token and days_until_password_expiration on success. Throws UnauthorizedError on failure.
      *
      * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async login(data: CredentialsIn): Promise<CredentialsOut> {
-        const [output, ofiles] = await this.root.execute('auth.login', data)
+        const [output, ofiles] = await this.root.execute("auth.login", data)
         return output
     }
 
@@ -1794,7 +2208,7 @@ class Module_auth {
      * 🔐 Authentication: user
      */
     async logout(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.logout', null)
+        const [output, ofiles] = await this.root.execute("auth.logout", null)
         return output
     }
 
@@ -1807,20 +2221,20 @@ class Module_auth {
      * 🔐 Authentication: any
      */
     async loginExam(data: ExamCredentialsIn): Promise<CredentialsOut> {
-        const [output, ofiles] = await this.root.execute('auth.loginExam', data)
+        const [output, ofiles] = await this.root.execute("auth.loginExam", data)
         return output
     }
 
     /**
-     * Get list of ready exams for a user, given their credentials.
+     * List exams available for exam login.
      *
-     * Validates user credentials and returns the list of ready exams. Does not create a session or return a token.
+     * Validates email and password, then returns exams the user may open: as a participant (not finished, banned, or past their running window), as a controller (owner or tutor of the course), or as an administrator (any other exam visible to a Jutge admin). Each exam includes a `role` of `participant`, `controller`, or `administrator`. Results are ordered by closeness to the expected start time. Also returns a `user` object (name, role flags, and instructor username when applicable). Does not create a session or return a token; use loginExam to obtain one. Throws UnauthorizedError on failure.
      *
-     * 🗂️ Domains: exam, contest
+     * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: any
      */
-    async getReadyExams(data: CredentialsIn): Promise<ReadyExam[]> {
-        const [output, ofiles] = await this.root.execute('auth.getReadyExams', data)
+    async getReadyExams(data: CredentialsIn): Promise<GetReadyExamsOut> {
+        const [output, ofiles] = await this.root.execute("auth.getReadyExams", data)
         return output
     }
 
@@ -1833,7 +2247,7 @@ class Module_auth {
      * 🔐 Authentication: any
      */
     async loginWithUsername(data: CredentialsWithUsernameIn): Promise<CredentialsOut> {
-        const [output, ofiles] = await this.root.execute('auth.loginWithUsername', data)
+        const [output, ofiles] = await this.root.execute("auth.loginWithUsername", data)
         return output
     }
 
@@ -1846,7 +2260,7 @@ class Module_auth {
      * 🔐 Authentication: any
      */
     async register(data: RegisterIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.register', data)
+        const [output, ofiles] = await this.root.execute("auth.register", data)
         return output
     }
 
@@ -1859,7 +2273,7 @@ class Module_auth {
      * 🔐 Authentication: any
      */
     async requestPasswordReset(data: RequestPasswordResetIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.requestPasswordReset', data)
+        const [output, ofiles] = await this.root.execute("auth.requestPasswordReset", data)
         return output
     }
 
@@ -1872,7 +2286,7 @@ class Module_auth {
      * 🔐 Authentication: any
      */
     async confirmPasswordRequest(data: ConfirmPasswordRequestIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.confirmPasswordRequest', data)
+        const [output, ofiles] = await this.root.execute("auth.confirmPasswordRequest", data)
         return output
     }
 
@@ -1885,7 +2299,7 @@ class Module_auth {
      * 🔐 Authentication: user
      */
     async requestUnregistration(data: RequestUnregistrationIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.requestUnregistration', data)
+        const [output, ofiles] = await this.root.execute("auth.requestUnregistration", data)
         return output
     }
 
@@ -1898,7 +2312,7 @@ class Module_auth {
      * 🔐 Authentication: user
      */
     async confirmUnregistration(data: ConfirmPasswordRequestIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.confirmUnregistration', data)
+        const [output, ofiles] = await this.root.execute("auth.confirmUnregistration", data)
         return output
     }
 
@@ -1911,7 +2325,7 @@ class Module_auth {
      * 🔐 Authentication: user
      */
     async requestChangeEmail(data: RequestChangeEmailIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.requestChangeEmail', data)
+        const [output, ofiles] = await this.root.execute("auth.requestChangeEmail", data)
         return output
     }
 
@@ -1924,7 +2338,7 @@ class Module_auth {
      * 🔐 Authentication: user
      */
     async confirmChangeEmail(data: ConfirmChangeEmailIn): Promise<void> {
-        const [output, ofiles] = await this.root.execute('auth.confirmChangeEmail', data)
+        const [output, ofiles] = await this.root.execute("auth.confirmChangeEmail", data)
         return output
     }
 }
@@ -1948,7 +2362,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getApiVersion(): Promise<ApiVersion> {
-        const [output, ofiles] = await this.root.execute('misc.getApiVersion', null)
+        const [output, ofiles] = await this.root.execute("misc.getApiVersion", null)
         return output
     }
 
@@ -1959,7 +2373,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getRequestInformation(): Promise<RequestInformation> {
-        const [output, ofiles] = await this.root.execute('misc.getRequestInformation', null)
+        const [output, ofiles] = await this.root.execute("misc.getRequestInformation", null)
         return output
     }
 
@@ -1970,7 +2384,18 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getFortune(): Promise<string> {
-        const [output, ofiles] = await this.root.execute('misc.getFortune', null)
+        const [output, ofiles] = await this.root.execute("misc.getFortune", null)
+        return output
+    }
+
+    /**
+     * Get whether submissions are currently accepted.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getStatus(): Promise<Status> {
+        const [output, ofiles] = await this.root.execute("misc.getStatus", null)
         return output
     }
 
@@ -1981,7 +2406,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getTime(): Promise<Time> {
-        const [output, ofiles] = await this.root.execute('misc.getTime', null)
+        const [output, ofiles] = await this.root.execute("misc.getTime", null)
         return output
     }
 
@@ -1992,7 +2417,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getHomepageStats(): Promise<HomepageStats> {
-        const [output, ofiles] = await this.root.execute('misc.getHomepageStats', null)
+        const [output, ofiles] = await this.root.execute("misc.getHomepageStats", null)
         return output
     }
 
@@ -2003,7 +2428,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getLogo(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('misc.getLogo', null)
+        const [output, ofiles] = await this.root.execute("misc.getLogo", null)
         return ofiles[0]
     }
 
@@ -2016,7 +2441,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getAvatarPacks(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('misc.getAvatarPacks', null)
+        const [output, ofiles] = await this.root.execute("misc.getAvatarPacks", null)
         return output
     }
 
@@ -2029,7 +2454,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getExamIcons(): Promise<TagsDict> {
-        const [output, ofiles] = await this.root.execute('misc.getExamIcons', null)
+        const [output, ofiles] = await this.root.execute("misc.getExamIcons", null)
         return output
     }
 
@@ -2042,7 +2467,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getColors(): Promise<ColorMapping> {
-        const [output, ofiles] = await this.root.execute('misc.getColors', null)
+        const [output, ofiles] = await this.root.execute("misc.getColors", null)
         return output
     }
 
@@ -2055,7 +2480,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getHexColors(): Promise<ColorMapping> {
-        const [output, ofiles] = await this.root.execute('misc.getHexColors', null)
+        const [output, ofiles] = await this.root.execute("misc.getHexColors", null)
         return output
     }
 
@@ -2066,7 +2491,7 @@ class Module_misc {
      * 🔐 Authentication: any
      */
     async getDemosForCompiler(compiler_id: string): Promise<Record<string, string>> {
-        const [output, ofiles] = await this.root.execute('misc.getDemosForCompiler', compiler_id)
+        const [output, ofiles] = await this.root.execute("misc.getDemosForCompiler", compiler_id)
         return output
     }
 
@@ -2076,10 +2501,10 @@ class Module_misc {
      * Source and target languages are ISO 639-1 codes. Use "auto" as the source language to detect it.
      *
      * 🗂️ Domains: jutge, exam, contest
-     * 🔐 Authentication: user
+     * 🔐 Authentication: any
      */
     async translate(data: TranslationIn): Promise<TranslationOut> {
-        const [output, ofiles] = await this.root.execute('misc.translate', data)
+        const [output, ofiles] = await this.root.execute("misc.translate", data)
         return output
     }
 }
@@ -2105,7 +2530,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async get(): Promise<AllTables> {
-        const [output, ofiles] = await this.root.execute('tables.get', null)
+        const [output, ofiles] = await this.root.execute("tables.get", null)
         return output
     }
 
@@ -2118,7 +2543,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getLanguages(): Promise<Record<string, Language>> {
-        const [output, ofiles] = await this.root.execute('tables.getLanguages', null)
+        const [output, ofiles] = await this.root.execute("tables.getLanguages", null)
         return output
     }
 
@@ -2131,7 +2556,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getCountries(): Promise<Record<string, Country>> {
-        const [output, ofiles] = await this.root.execute('tables.getCountries', null)
+        const [output, ofiles] = await this.root.execute("tables.getCountries", null)
         return output
     }
 
@@ -2144,7 +2569,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getCompilers(): Promise<Record<string, Compiler>> {
-        const [output, ofiles] = await this.root.execute('tables.getCompilers', null)
+        const [output, ofiles] = await this.root.execute("tables.getCompilers", null)
         return output
     }
 
@@ -2157,7 +2582,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getDrivers(): Promise<Record<string, Driver>> {
-        const [output, ofiles] = await this.root.execute('tables.getDrivers', null)
+        const [output, ofiles] = await this.root.execute("tables.getDrivers", null)
         return output
     }
 
@@ -2170,7 +2595,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getVerdicts(): Promise<Record<string, Verdict>> {
-        const [output, ofiles] = await this.root.execute('tables.getVerdicts', null)
+        const [output, ofiles] = await this.root.execute("tables.getVerdicts", null)
         return output
     }
 
@@ -2183,7 +2608,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getProglangs(): Promise<Record<string, Proglang>> {
-        const [output, ofiles] = await this.root.execute('tables.getProglangs', null)
+        const [output, ofiles] = await this.root.execute("tables.getProglangs", null)
         return output
     }
 
@@ -2196,7 +2621,7 @@ class Module_tables {
      * 🔐 Authentication: any
      */
     async getTimezones(): Promise<Record<string, Timezone>> {
-        const [output, ofiles] = await this.root.execute('tables.getTimezones', null)
+        const [output, ofiles] = await this.root.execute("tables.getTimezones", null)
         return output
     }
 }
@@ -2218,11 +2643,11 @@ class Module_courses {
      *
      * Returns all courses marked as public, indexed by course key (`username:course_nm`).
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: any
      */
     async indexPublic(): Promise<PublicCourses> {
-        const [output, ofiles] = await this.root.execute('courses.indexPublic', null)
+        const [output, ofiles] = await this.root.execute("courses.indexPublic", null)
         return output
     }
 }
@@ -2261,7 +2686,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAllAbstractProblems(): Promise<Record<string, AbstractProblem>> {
-        const [output, ofiles] = await this.root.execute('problems.getAllAbstractProblems', null)
+        const [output, ofiles] = await this.root.execute("problems.getAllAbstractProblems", null)
         return output
     }
 
@@ -2274,7 +2699,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAllAbstractProblemsRaw(): Promise<Record<string, AbstractProblem>> {
-        const [output, ofiles] = await this.root.execute('problems.getAllAbstractProblemsRaw', null)
+        const [output, ofiles] = await this.root.execute("problems.getAllAbstractProblemsRaw", null)
         return output
     }
 
@@ -2287,7 +2712,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAbstractProblems(problem_nms: string): Promise<Record<string, AbstractProblem>> {
-        const [output, ofiles] = await this.root.execute('problems.getAbstractProblems', problem_nms)
+        const [output, ofiles] = await this.root.execute("problems.getAbstractProblems", problem_nms)
         return output
     }
 
@@ -2300,7 +2725,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getSomeAbstractProblems(data: GetSomeAbstractProblemsIn): Promise<Record<string, AbstractProblem>> {
-        const [output, ofiles] = await this.root.execute('problems.getSomeAbstractProblems', data)
+        const [output, ofiles] = await this.root.execute("problems.getSomeAbstractProblems", data)
         return output
     }
 
@@ -2313,7 +2738,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAbstractProblemsInList(list_key: string): Promise<Record<string, AbstractProblem>> {
-        const [output, ofiles] = await this.root.execute('problems.getAbstractProblemsInList', list_key)
+        const [output, ofiles] = await this.root.execute("problems.getAbstractProblemsInList", list_key)
         return output
     }
 
@@ -2326,7 +2751,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAbstractProblem(problem_nm: string): Promise<AbstractProblem> {
-        const [output, ofiles] = await this.root.execute('problems.getAbstractProblem', problem_nm)
+        const [output, ofiles] = await this.root.execute("problems.getAbstractProblem", problem_nm)
         return output
     }
 
@@ -2339,7 +2764,20 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getAbstractProblemSuppl(problem_nm: string): Promise<AbstractProblemSuppl> {
-        const [output, ofiles] = await this.root.execute('problems.getAbstractProblemSuppl', problem_nm)
+        const [output, ofiles] = await this.root.execute("problems.getAbstractProblemSuppl", problem_nm)
+        return output
+    }
+
+    /**
+     * Get available compilers for an abstract problem.
+     *
+     * Returns compiler ids usable for the problem.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getAvailableCompilers(problem_nm: string): Promise<AvailableCompilers> {
+        const [output, ofiles] = await this.root.execute("problems.getAvailableCompilers", problem_nm)
         return output
     }
 
@@ -2352,7 +2790,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getManyAbstractProblemSuppl(problem_nms: string): Promise<AbstractProblemSuppls> {
-        const [output, ofiles] = await this.root.execute('problems.getManyAbstractProblemSuppl', problem_nms)
+        const [output, ofiles] = await this.root.execute("problems.getManyAbstractProblemSuppl", problem_nms)
         return output
     }
 
@@ -2365,7 +2803,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getProblem(problem_id: string): Promise<Problem> {
-        const [output, ofiles] = await this.root.execute('problems.getProblem', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getProblem", problem_id)
         return output
     }
 
@@ -2378,7 +2816,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getProblemSuppl(problem_id: string): Promise<ProblemSuppl> {
-        const [output, ofiles] = await this.root.execute('problems.getProblemSuppl', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getProblemSuppl", problem_id)
         return output
     }
 
@@ -2389,7 +2827,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getSampleTestcases(problem_id: string): Promise<Testcase[]> {
-        const [output, ofiles] = await this.root.execute('problems.getSampleTestcases', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getSampleTestcases", problem_id)
         return output
     }
 
@@ -2402,7 +2840,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getSampleSession(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getSampleSession', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getSampleSession", problem_id)
         return output
     }
 
@@ -2415,7 +2853,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getPublicTestcases(problem_id: string): Promise<Testcase[]> {
-        const [output, ofiles] = await this.root.execute('problems.getPublicTestcases', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getPublicTestcases", problem_id)
         return output
     }
 
@@ -2426,7 +2864,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getZipStatement(problem_id: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('problems.getZipStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getZipStatement", problem_id)
         return ofiles[0]
     }
 
@@ -2437,7 +2875,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getPdfStatement(problem_id: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('problems.getPdfStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getPdfStatement", problem_id)
         return ofiles[0]
     }
 
@@ -2448,7 +2886,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getHtmlStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getHtmlStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getHtmlStatement", problem_id)
         return output
     }
 
@@ -2459,7 +2897,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getTextStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getTextStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getTextStatement", problem_id)
         return output
     }
 
@@ -2470,7 +2908,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getMarkdownStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getMarkdownStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getMarkdownStatement", problem_id)
         return output
     }
 
@@ -2481,7 +2919,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getShortHtmlStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getShortHtmlStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getShortHtmlStatement", problem_id)
         return output
     }
 
@@ -2492,7 +2930,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getShortTextStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getShortTextStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getShortTextStatement", problem_id)
         return output
     }
 
@@ -2503,7 +2941,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getShortMarkdownStatement(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getShortMarkdownStatement', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getShortMarkdownStatement", problem_id)
         return output
     }
 
@@ -2514,7 +2952,7 @@ class Module_problems {
      * 🔐 Authentication: any
      */
     async getTemplates(problem_id: string): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('problems.getTemplates', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getTemplates", problem_id)
         return output
     }
 
@@ -2528,7 +2966,7 @@ class Module_problems {
         problem_id: string /* The problem ID (`problem_nm` + "_" + `lang_id`). */
         template: string /* The template file name. */
     }): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('problems.getTemplate', data)
+        const [output, ofiles] = await this.root.execute("problems.getTemplate", data)
         return ofiles[0]
     }
 
@@ -2537,11 +2975,11 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if solutions are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getSolutions(problem_id: string): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('problems.getSolutions', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getSolutions", problem_id)
         return output
     }
 
@@ -2550,14 +2988,14 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if solutions are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getSolutionAsB64(data: {
         problem_id: string /* The problem ID (`problem_nm` + "_" + `lang_id`). */
         proglang: string
     }): Promise<string> {
-        const [output, ofiles] = await this.root.execute('problems.getSolutionAsB64', data)
+        const [output, ofiles] = await this.root.execute("problems.getSolutionAsB64", data)
         return output
     }
 
@@ -2566,14 +3004,14 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if solutions are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getSolutionAsFile(data: {
         problem_id: string /* The problem ID (`problem_nm` + "_" + `lang_id`). */
         proglang: string
     }): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('problems.getSolutionAsFile', data)
+        const [output, ofiles] = await this.root.execute("problems.getSolutionAsFile", data)
         return ofiles[0]
     }
 
@@ -2582,11 +3020,11 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if testcases are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getTestcases(problem_id: string): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('problems.getTestcases', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getTestcases", problem_id)
         return output
     }
 
@@ -2595,14 +3033,14 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if testcases are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getTestcase(data: {
         problem_id: string /* The problem ID (`problem_nm` + "_" + `lang_id`). */
         testcase: string /* The testcase name (as returned by `getTestcases`). */
     }): Promise<Testcase> {
-        const [output, ofiles] = await this.root.execute('problems.getTestcase', data)
+        const [output, ofiles] = await this.root.execute("problems.getTestcase", data)
         return output
     }
 
@@ -2611,11 +3049,11 @@ class Module_problems {
      *
      * Permission is granted to admins, the problem owner, or any instructor if testcases are shared.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructorOrAdmin
      */
     async getAllTestcases(problem_id: string): Promise<Testcase[]> {
-        const [output, ofiles] = await this.root.execute('problems.getAllTestcases', problem_id)
+        const [output, ofiles] = await this.root.execute("problems.getAllTestcases", problem_id)
         return output
     }
 
@@ -2629,7 +3067,7 @@ class Module_problems {
         query: string /* The query string to search for. */
         limit: number /* Maximum number of problems to return. */
     }): Promise<SearchResults> {
-        const [output, ofiles] = await this.root.execute('problems.semanticSearch', data)
+        const [output, ofiles] = await this.root.execute("problems.semanticSearch", data)
         return output
     }
 
@@ -2643,8 +3081,24 @@ class Module_problems {
         query: string /* The query string to search for. */
         limit: number /* Maximum number of problems to return. */
     }): Promise<SearchResults> {
-        const [output, ofiles] = await this.root.execute('problems.fullTextSearch', data)
+        const [output, ofiles] = await this.root.execute("problems.fullTextSearch", data)
         return output
+    }
+
+    /**
+     * Get one PNG or SVG figure from a quiz.
+     *
+     * Markdown in a quiz attempt refers to figures as jutge-quiz-figure:<name>.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getQuizFigure(data: {
+        problem_id: string /* The problem ID (`problem_nm` + "_" + `lang_id`). */
+        name: string /* File name, a single path segment ending in .png or .svg */
+    }): Promise<Download> {
+        const [output, ofiles] = await this.root.execute("problems.getQuizFigure", data)
+        return ofiles[0]
     }
 }
 
@@ -2660,6 +3114,7 @@ class Module_student {
     readonly profile: Module_student_profile
     readonly dashboard: Module_student_dashboard
     readonly submissions: Module_student_submissions
+    readonly quizzes: Module_student_quizzes
     readonly courses: Module_student_courses
     readonly lists: Module_student_lists
     readonly passcodes: Module_student_passcodes
@@ -2676,6 +3131,7 @@ class Module_student {
         this.profile = new Module_student_profile(root)
         this.dashboard = new Module_student_dashboard(root)
         this.submissions = new Module_student_submissions(root)
+        this.quizzes = new Module_student_quizzes(root)
         this.courses = new Module_student_courses(root)
         this.lists = new Module_student_lists(root)
         this.passcodes = new Module_student_passcodes(root)
@@ -2707,7 +3163,7 @@ class Module_student_keys {
      * 🔐 Authentication: user
      */
     async get(): Promise<AllKeys> {
-        const [output, ofiles] = await this.root.execute('student.keys.get', null)
+        const [output, ofiles] = await this.root.execute("student.keys.get", null)
         return output
     }
 
@@ -2718,40 +3174,40 @@ class Module_student_keys {
      * 🔐 Authentication: user
      */
     async getProblems(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.keys.getProblems', null)
+        const [output, ofiles] = await this.root.execute("student.keys.getProblems", null)
         return output
     }
 
     /**
      * Get enrolled course keys.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getEnrolledCourses(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.keys.getEnrolledCourses', null)
+        const [output, ofiles] = await this.root.execute("student.keys.getEnrolledCourses", null)
         return output
     }
 
     /**
      * Get available course keys.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getAvailableCourses(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.keys.getAvailableCourses', null)
+        const [output, ofiles] = await this.root.execute("student.keys.getAvailableCourses", null)
         return output
     }
 
     /**
      * Get list keys.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getLists(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.keys.getLists', null)
+        const [output, ofiles] = await this.root.execute("student.keys.getLists", null)
         return output
     }
 }
@@ -2771,24 +3227,22 @@ class Module_student_profile {
     /**
      * Get the profile.
      *
-     * In case of exams, some fields are not nullified to avoid cheating.
-     *
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: user
      */
     async get(): Promise<Profile> {
-        const [output, ofiles] = await this.root.execute('student.profile.get', null)
+        const [output, ofiles] = await this.root.execute("student.profile.get", null)
         return output
     }
 
     /**
      * Returns the avatar as a PNG file.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getAvatar(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('student.profile.getAvatar', null)
+        const [output, ofiles] = await this.root.execute("student.profile.getAvatar", null)
         return ofiles[0]
     }
 
@@ -2801,7 +3255,7 @@ class Module_student_profile {
      * 🔐 Authentication: user
      */
     async downloadSubmissions(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('student.profile.downloadSubmissions', null)
+        const [output, ofiles] = await this.root.execute("student.profile.downloadSubmissions", null)
         return ofiles[0]
     }
 
@@ -2814,7 +3268,7 @@ class Module_student_profile {
      * 🔐 Authentication: user
      */
     async downloadCards(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('student.profile.downloadCards', null)
+        const [output, ofiles] = await this.root.execute("student.profile.downloadCards", null)
         return ofiles[0]
     }
 
@@ -2825,7 +3279,7 @@ class Module_student_profile {
      * 🔐 Authentication: user
      */
     async update(data: NewProfile): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.profile.update', data)
+        const [output, ofiles] = await this.root.execute("student.profile.update", data)
         return output
     }
 
@@ -2836,7 +3290,7 @@ class Module_student_profile {
      * 🔐 Authentication: user
      */
     async updateAvatar(ifile: File): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.profile.updateAvatar', null, [ifile])
+        const [output, ofiles] = await this.root.execute("student.profile.updateAvatar", null, [ifile])
         return output
     }
 
@@ -2849,7 +3303,7 @@ class Module_student_profile {
      * 🔐 Authentication: user
      */
     async updatePassword(data: NewPassword): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.profile.updatePassword', data)
+        const [output, ofiles] = await this.root.execute("student.profile.updatePassword", data)
         return output
     }
 }
@@ -2873,7 +3327,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getAbsoluteRanking(): Promise<number> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getAbsoluteRanking', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getAbsoluteRanking", null)
         return output
     }
 
@@ -2884,7 +3338,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getAllDistributions(): Promise<AllDistributions> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getAllDistributions', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getAllDistributions", null)
         return output
     }
 
@@ -2895,7 +3349,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getCompilersDistribution(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getCompilersDistribution', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getCompilersDistribution", null)
         return output
     }
 
@@ -2906,7 +3360,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getDashboard(): Promise<Dashboard> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getDashboard', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getDashboard", null)
         return output
     }
 
@@ -2917,7 +3371,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getHeatmapCalendar(): Promise<HeatmapCalendar> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getHeatmapCalendar', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getHeatmapCalendar", null)
         return output
     }
 
@@ -2928,7 +3382,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getProglangsDistribution(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getProglangsDistribution', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getProglangsDistribution", null)
         return output
     }
 
@@ -2939,7 +3393,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getStats(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getStats', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getStats", null)
         return output
     }
 
@@ -2950,7 +3404,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getLevel(): Promise<string> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getLevel', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getLevel", null)
         return output
     }
 
@@ -2961,7 +3415,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getSubmissionsByHour(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getSubmissionsByHour', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getSubmissionsByHour", null)
         return output
     }
 
@@ -2972,7 +3426,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getSubmissionsByWeekDay(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getSubmissionsByWeekDay', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getSubmissionsByWeekDay", null)
         return output
     }
 
@@ -2983,7 +3437,7 @@ class Module_student_dashboard {
      * 🔐 Authentication: user
      */
     async getVerdictsDistribution(): Promise<Distribution> {
-        const [output, ofiles] = await this.root.execute('student.dashboard.getVerdictsDistribution', null)
+        const [output, ofiles] = await this.root.execute("student.dashboard.getVerdictsDistribution", null)
         return output
     }
 }
@@ -3009,7 +3463,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async indexForAbstractProblem(problem_nm: string): Promise<Record<string, Record<string, Submission>>> {
-        const [output, ofiles] = await this.root.execute('student.submissions.indexForAbstractProblem', problem_nm)
+        const [output, ofiles] = await this.root.execute("student.submissions.indexForAbstractProblem", problem_nm)
         return output
     }
 
@@ -3020,7 +3474,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async indexForProblem(problem_id: string): Promise<Record<string, Submission>> {
-        const [output, ofiles] = await this.root.execute('student.submissions.indexForProblem', problem_id)
+        const [output, ofiles] = await this.root.execute("student.submissions.indexForProblem", problem_id)
         return output
     }
 
@@ -3033,7 +3487,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getForAbstractProblems(problem_nms: string): Promise<Submission[]> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getForAbstractProblems', problem_nms)
+        const [output, ofiles] = await this.root.execute("student.submissions.getForAbstractProblems", problem_nms)
         return output
     }
 
@@ -3046,7 +3500,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Submission[]> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.submissions.getAll", null)
         return output
     }
 
@@ -3059,7 +3513,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getRange(data: DateRange2): Promise<Submission[]> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getRange', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getRange", data)
         return output
     }
 
@@ -3070,7 +3524,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async submit(data: { problem_id: string; compiler_id: string; code: string; annotation: string }): Promise<string> {
-        const [output, ofiles] = await this.root.execute('student.submissions.submit', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.submit", data)
         return output
     }
 
@@ -3081,7 +3535,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async submitFull(data: NewSubmissionIn, ifiles: File[]): Promise<NewSubmissionOut> {
-        const [output, ofiles] = await this.root.execute('student.submissions.submitFull', data, ifiles)
+        const [output, ofiles] = await this.root.execute("student.submissions.submitFull", data, ifiles)
         return output
     }
 
@@ -3092,7 +3546,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async get(data: GetGameResultIn): Promise<Submission> {
-        const [output, ofiles] = await this.root.execute('student.submissions.get', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.get", data)
         return output
     }
 
@@ -3103,7 +3557,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCodeAsB64(data: GetGameResultIn): Promise<string> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCodeAsB64', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCodeAsB64", data)
         return output
     }
 
@@ -3114,7 +3568,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCompilationErrors(data: GetGameResultIn): Promise<CompilationErrors> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCompilationErrors', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCompilationErrors", data)
         return output
     }
 
@@ -3125,7 +3579,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCodeMetrics(data: GetGameResultIn): Promise<CodeMetricsResult> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCodeMetrics', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCodeMetrics", data)
         return output
     }
 
@@ -3136,7 +3590,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getScoring(data: GetGameResultIn): Promise<Scoring> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getScoring', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getScoring", data)
         return output
     }
 
@@ -3147,7 +3601,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getAwards(data: GetGameResultIn): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getAwards', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getAwards", data)
         return output
     }
 
@@ -3158,7 +3612,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getAnalysis(data: GetGameResultIn): Promise<SubmissionAnalysis[]> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getAnalysis', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getAnalysis", data)
         return output
     }
 
@@ -3173,7 +3627,7 @@ class Module_student_submissions {
         submission_id: string
         testcase: string
     }): Promise<TestcaseAnalysis> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getTestcaseAnalysis', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getTestcaseAnalysis", data)
         return output
     }
 
@@ -3184,7 +3638,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCircuitModules(data: GetGameResultIn): Promise<Record<string, string>> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCircuitModules', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCircuitModules", data)
         return output
     }
 
@@ -3195,7 +3649,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCircuitTracesJson(data: GetGameResultIn): Promise<Settings> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCircuitTracesJson', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCircuitTracesJson", data)
         return output
     }
 
@@ -3206,7 +3660,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getCircuitTracesSvg(data: GetGameResultIn): Promise<Record<string, string>> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getCircuitTracesSvg', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getCircuitTracesSvg", data)
         return output
     }
 
@@ -3217,7 +3671,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getGameResult(data: GetGameResultIn): Promise<GetGameResultOut> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getGameResult', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getGameResult", data)
         return output
     }
 
@@ -3228,7 +3682,7 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getGameOutput(data: GetGameOutputIn): Promise<string> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getGameOutput', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getGameOutput", data)
         return output
     }
 
@@ -3239,7 +3693,75 @@ class Module_student_submissions {
      * 🔐 Authentication: user
      */
     async getDebugInformation(data: GetGameResultIn): Promise<DebugInformation | null> {
-        const [output, ofiles] = await this.root.execute('student.submissions.getDebugInformation', data)
+        const [output, ofiles] = await this.root.execute("student.submissions.getDebugInformation", data)
+        return output
+    }
+}
+
+/**
+ *
+ * Take a quiz. The response never includes the answer key. Question order and options are fixed when the attempt is started.
+ *
+ */
+class Module_student_quizzes {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get the quiz statement and whether this user can start an attempt.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: user
+     */
+    async overview(problem_id: string): Promise<QuizOverview> {
+        const [output, ofiles] = await this.root.execute("student.quizzes.overview", problem_id)
+        return output
+    }
+
+    /**
+     * Start a quiz attempt, or return the open one.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: user
+     */
+    async start(problem_id: string): Promise<NewSubmissionOut> {
+        const [output, ofiles] = await this.root.execute("student.quizzes.start", problem_id)
+        return output
+    }
+
+    /**
+     * Get a quiz attempt. Feedback is present only after submit.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: user
+     */
+    async get(data: GetGameResultIn): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("student.quizzes.get", data)
+        return output
+    }
+
+    /**
+     * Replace the draft answers of an open quiz attempt.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: user
+     */
+    async save(data: QuizAnswersIn): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("student.quizzes.save", data)
+        return output
+    }
+
+    /**
+     * Grade an open quiz attempt and close it.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: user
+     */
+    async submit(data: QuizAnswersIn): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("student.quizzes.submit", data)
         return output
     }
 }
@@ -3263,7 +3785,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async indexAvailable(): Promise<Record<string, BriefCourse>> {
-        const [output, ofiles] = await this.root.execute('student.courses.indexAvailable', null)
+        const [output, ofiles] = await this.root.execute("student.courses.indexAvailable", null)
         return output
     }
 
@@ -3274,7 +3796,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async indexEnrolled(): Promise<Record<string, BriefCourse>> {
-        const [output, ofiles] = await this.root.execute('student.courses.indexEnrolled', null)
+        const [output, ofiles] = await this.root.execute("student.courses.indexEnrolled", null)
         return output
     }
 
@@ -3287,7 +3809,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async getAvailable(course_key: string): Promise<Course> {
-        const [output, ofiles] = await this.root.execute('student.courses.getAvailable', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.getAvailable", course_key)
         return output
     }
 
@@ -3300,7 +3822,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async getEnrolled(course_key: string): Promise<Course> {
-        const [output, ofiles] = await this.root.execute('student.courses.getEnrolled', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.getEnrolled", course_key)
         return output
     }
 
@@ -3311,7 +3833,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async enroll(course_key: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.courses.enroll', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.enroll", course_key)
         return output
     }
 
@@ -3322,7 +3844,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async unenroll(course_key: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.courses.unenroll', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.unenroll", course_key)
         return output
     }
 
@@ -3333,7 +3855,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async getArchivedKeys(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('student.courses.getArchivedKeys', null)
+        const [output, ofiles] = await this.root.execute("student.courses.getArchivedKeys", null)
         return output
     }
 
@@ -3344,7 +3866,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async archive(course_key: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.courses.archive', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.archive", course_key)
         return output
     }
 
@@ -3355,7 +3877,7 @@ class Module_student_courses {
      * 🔐 Authentication: user
      */
     async unArchive(course_key: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.courses.unArchive', course_key)
+        const [output, ofiles] = await this.root.execute("student.courses.unArchive", course_key)
         return output
     }
 }
@@ -3379,7 +3901,7 @@ class Module_student_lists {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Record<string, BriefList>> {
-        const [output, ofiles] = await this.root.execute('student.lists.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.lists.getAll", null)
         return output
     }
 
@@ -3392,7 +3914,7 @@ class Module_student_lists {
      * 🔐 Authentication: user
      */
     async get(list_key: string): Promise<List> {
-        const [output, ofiles] = await this.root.execute('student.lists.get', list_key)
+        const [output, ofiles] = await this.root.execute("student.lists.get", list_key)
         return output
     }
 
@@ -3405,7 +3927,7 @@ class Module_student_lists {
      * 🔐 Authentication: user
      */
     async getMany(list_keys: string): Promise<Record<string, List>> {
-        const [output, ofiles] = await this.root.execute('student.lists.getMany', list_keys)
+        const [output, ofiles] = await this.root.execute("student.lists.getMany", list_keys)
         return output
     }
 }
@@ -3427,33 +3949,33 @@ class Module_student_passcodes {
      *
      * Fails if the problem does not exist, has no passcode, or the given passcode does not match.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async add(data: Passcode): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.passcodes.add', data)
+        const [output, ofiles] = await this.root.execute("student.passcodes.add", data)
         return output
     }
 
     /**
      * Remove the stored problem passcode of a problem.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async remove(problem_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.passcodes.remove', problem_nm)
+        const [output, ofiles] = await this.root.execute("student.passcodes.remove", problem_nm)
         return output
     }
 
     /**
      * Get all problem passcodes stored, sorted by problem name.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Passcode[]> {
-        const [output, ofiles] = await this.root.execute('student.passcodes.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.passcodes.getAll", null)
         return output
     }
 }
@@ -3471,26 +3993,13 @@ class Module_student_exam {
     }
 
     /**
-     * Get list of ready exams.
-     *
-     * An exam is ready if the current time is between its expected start time minus two days and its expected end time plus two days. Exams are sorted by their distance to the current time and by title order in case of ties.
-     *
-     * 🗂️ Domains: jutge
-     * 🔐 Authentication: user
-     */
-    async getReadyExams(): Promise<ReadyExam[]> {
-        const [output, ofiles] = await this.root.execute('student.exam.getReadyExams', null)
-        return output
-    }
-
-    /**
      * Get current exam.
      *
      * 🗂️ Domains: exam, contest
      * 🔐 Authentication: exam
      */
     async get(): Promise<RunningExam> {
-        const [output, ofiles] = await this.root.execute('student.exam.get', null)
+        const [output, ofiles] = await this.root.execute("student.exam.get", null)
         return output
     }
 
@@ -3501,7 +4010,7 @@ class Module_student_exam {
      * 🔐 Authentication: exam
      */
     async getDocument(document_nm: string): Promise<RunningExamDocument> {
-        const [output, ofiles] = await this.root.execute('student.exam.getDocument', document_nm)
+        const [output, ofiles] = await this.root.execute("student.exam.getDocument", document_nm)
         return output
     }
 
@@ -3512,7 +4021,18 @@ class Module_student_exam {
      * 🔐 Authentication: exam
      */
     async getDocumentPdf(document_nm: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('student.exam.getDocumentPdf', document_nm)
+        const [output, ofiles] = await this.root.execute("student.exam.getDocumentPdf", document_nm)
+        return ofiles[0]
+    }
+
+    /**
+     * Get ZIP of a document in an exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: exam
+     */
+    async getDocumentZip(document_nm: string): Promise<Download> {
+        const [output, ofiles] = await this.root.execute("student.exam.getDocumentZip", document_nm)
         return ofiles[0]
     }
 
@@ -3523,7 +4043,7 @@ class Module_student_exam {
      * 🔐 Authentication: exam
      */
     async getRanking(): Promise<Ranking> {
-        const [output, ofiles] = await this.root.execute('student.exam.getRanking', null)
+        const [output, ofiles] = await this.root.execute("student.exam.getRanking", null)
         return output
     }
 
@@ -3534,7 +4054,7 @@ class Module_student_exam {
      * 🔐 Authentication: exam
      */
     async finishExam(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.exam.finishExam', null)
+        const [output, ofiles] = await this.root.execute("student.exam.finishExam", null)
         return output
     }
 }
@@ -3558,7 +4078,7 @@ class Module_student_exams {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<BriefExams> {
-        const [output, ofiles] = await this.root.execute('student.exams.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.exams.getAll", null)
         return output
     }
 
@@ -3569,7 +4089,7 @@ class Module_student_exams {
      * 🔐 Authentication: user
      */
     async get(exam_key: string): Promise<Exam> {
-        const [output, ofiles] = await this.root.execute('student.exams.get', exam_key)
+        const [output, ofiles] = await this.root.execute("student.exams.get", exam_key)
         return output
     }
 }
@@ -3593,7 +4113,7 @@ class Module_student_statuses {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Record<string, AbstractStatus>> {
-        const [output, ofiles] = await this.root.execute('student.statuses.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.statuses.getAll", null)
         return output
     }
 
@@ -3604,7 +4124,7 @@ class Module_student_statuses {
      * 🔐 Authentication: user
      */
     async getForAbstractProblem(problem_nm: string): Promise<AbstractStatus> {
-        const [output, ofiles] = await this.root.execute('student.statuses.getForAbstractProblem', problem_nm)
+        const [output, ofiles] = await this.root.execute("student.statuses.getForAbstractProblem", problem_nm)
         return output
     }
 
@@ -3614,8 +4134,19 @@ class Module_student_statuses {
      * 🗂️ Domains: jutge, exam, contest
      * 🔐 Authentication: user
      */
-    async getForProblem(problem_id: string): Promise<Status> {
-        const [output, ofiles] = await this.root.execute('student.statuses.getForProblem', problem_id)
+    async getForProblem(
+        problem_id: string,
+    ): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
+        const [output, ofiles] = await this.root.execute("student.statuses.getForProblem", problem_id)
         return output
     }
 }
@@ -3639,7 +4170,7 @@ class Module_student_awards {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Record<string, BriefAward>> {
-        const [output, ofiles] = await this.root.execute('student.awards.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.awards.getAll", null)
         return output
     }
 
@@ -3650,7 +4181,7 @@ class Module_student_awards {
      * 🔐 Authentication: user
      */
     async get(award_id: string): Promise<Award> {
-        const [output, ofiles] = await this.root.execute('student.awards.get', award_id)
+        const [output, ofiles] = await this.root.execute("student.awards.get", award_id)
         return output
     }
 }
@@ -3670,33 +4201,33 @@ class Module_student_settings {
     /**
      * Get all user settings.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async getAll(): Promise<Settings> {
-        const [output, ofiles] = await this.root.execute('student.settings.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.settings.getAll", null)
         return output
     }
 
     /**
      * Get a user setting by key.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async get(key: string): Promise<any> {
-        const [output, ofiles] = await this.root.execute('student.settings.get', key)
+        const [output, ofiles] = await this.root.execute("student.settings.get", key)
         return output
     }
 
     /**
      * Set a user setting.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: user
      */
     async set(data: Setting): Promise<void> {
-        const [output, ofiles] = await this.root.execute('student.settings.set', data)
+        const [output, ofiles] = await this.root.execute("student.settings.set", data)
         return output
     }
 }
@@ -3720,7 +4251,7 @@ class Module_student_tradingCards {
      * 🔐 Authentication: user
      */
     async getAll(): Promise<TradingCards> {
-        const [output, ofiles] = await this.root.execute('student.tradingCards.getAll', null)
+        const [output, ofiles] = await this.root.execute("student.tradingCards.getAll", null)
         return output
     }
 }
@@ -3734,18 +4265,14 @@ class Module_tutor {
     private readonly root: JutgeApiClient
 
     readonly examctl: Module_tutor_examctl
-    readonly courses: Module_tutor_courses
-    readonly profile: Module_tutor_profile
-    readonly statuses: Module_tutor_statuses
-    readonly submissions: Module_tutor_submissions
+    readonly normalSupervision: Module_tutor_normalSupervision
+    readonly examSupervision: Module_tutor_examSupervision
 
     constructor(root: JutgeApiClient) {
         this.root = root
         this.examctl = new Module_tutor_examctl(root)
-        this.courses = new Module_tutor_courses(root)
-        this.profile = new Module_tutor_profile(root)
-        this.statuses = new Module_tutor_statuses(root)
-        this.submissions = new Module_tutor_submissions(root)
+        this.normalSupervision = new Module_tutor_normalSupervision(root)
+        this.examSupervision = new Module_tutor_examSupervision(root)
     }
 }
 
@@ -3768,19 +4295,15 @@ class Module_tutor_examctl {
     }
 
     /**
-     * Get the status of the exam.
+     * Get the exam.
      *
-     * Returns waiting, started, or finished, plus the start time and the latest end time among students who have not finished.
+     * Returns the exam lifecycle status, aggregated participant end times, and exam metadata. Problems, compilers, and documents are empty until the exam has started, like student.exam.get.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async getStatus(): Promise<{
-        status: string /* waiting, started, or finished */
-        time_start: Iso8601Date | null
-        time_end: Iso8601Date | null
-    }> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.getStatus', null)
+    async get(): Promise<ExamCtl> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.get", null)
         return output
     }
 
@@ -3789,47 +4312,37 @@ class Module_tutor_examctl {
      *
      * Returns each student with first login, computed end time, entry, finish, ban, and invite flags, and distinct submission and login IPs.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async liveRoster(): Promise<
-        {
-            email: string /* Email of the student */
-            name: string /* Name of the student */
-            start_time: Iso8601Date | null
-            end_time: Iso8601Date | null
-            entered: number /* Whether the student has entered the exam */
-            finished: number /* Whether the student has finished */
-            banned: number /* Whether the student is banned */
-            invited: number /* Whether the student is invited */
-            submission_ips: string[] /* Distinct submission IP addresses */
-            login_ips: string[] /* Distinct login IP addresses */
-        }[]
-    > {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.liveRoster', null)
+    async liveRoster(): Promise<RosterStudent[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.liveRoster", null)
+        return output
+    }
+
+    /**
+     * Get submissions of the exam as a webstream.
+     *
+     * Meant for real-time streaming while the pack is prepared, with the same options as instructor.exams.getSubmissions.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getSubmissions(data: InstructorExamSubmissionsOptions): Promise<WebStream> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.getSubmissions", data)
         return output
     }
 
     /**
      * Get the latest submissions of the exam.
      *
-     * Returns the most recent submissions, up to the given limit, with email, problem, verdict, and compiler.
+     * Returns the most recent submissions, up to the given limit, with student name and email, exam submission id, problem, verdict, and compiler.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async latestSubmissions(data: { limit: number /* Maximum number of submissions to return */ }): Promise<
-        {
-            email: string /* Email of the student */
-            problem: string /* Problem name */
-            verdict: string | null
-            verdict_info: string | null
-            time_in: Iso8601Date /* Submission time */
-            problem_id: string /* Problem id */
-            compiler_id: string /* Compiler id */
-        }[]
-    > {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.latestSubmissions', data)
+    async latestSubmissions(data: SubmissionLimit): Promise<LatestSubmission[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.latestSubmissions", data)
         return output
     }
 
@@ -3838,20 +4351,11 @@ class Module_tutor_examctl {
      *
      * Returns each student with more than one distinct login IP, and the time of each login.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async multipleIPs(): Promise<
-        {
-            email: string /* Email of the student */
-            name: string /* Name of the student */
-            ips: {
-                ip: string /* Login IP address */
-                at: Iso8601Date /* Login time */
-            }[] /* Login IP addresses and times */
-        }[]
-    > {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.multipleIPs', null)
+    async multipleIPs(): Promise<MultipleIpUser[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.multipleIPs", null)
         return output
     }
 
@@ -3860,11 +4364,11 @@ class Module_tutor_examctl {
      *
      * Returns verdict, status, compiler, and language counts by problem, plus submission counts bucketed over time.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
     async getStatistics(): Promise<ExamStatistics> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.getStatistics', null)
+        const [output, ofiles] = await this.root.execute("tutor.examctl.getStatistics", null)
         return output
     }
 
@@ -3873,11 +4377,11 @@ class Module_tutor_examctl {
      *
      * Under development.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
     async getRanking(): Promise<Ranking> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.getRanking', null)
+        const [output, ofiles] = await this.root.execute("tutor.examctl.getRanking", null)
         return output
     }
 
@@ -3886,11 +4390,11 @@ class Module_tutor_examctl {
      *
      * Starts an exam, saving who has started it and its start time.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
     async start(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.start', null)
+        const [output, ofiles] = await this.root.execute("tutor.examctl.start", null)
         return output
     }
 
@@ -3899,11 +4403,11 @@ class Module_tutor_examctl {
      *
      * Sets the student as finished, ending access to the exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async finish(data: { email: string /* Email of the student */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.finish', data)
+    async finish(data: StudentEmail): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.finish", data)
         return output
     }
 
@@ -3912,11 +4416,11 @@ class Module_tutor_examctl {
      *
      * Clears the finished flag and reopens access to the exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async unfinish(data: { email: string /* Email of the student */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.unfinish', data)
+    async unfinish(data: StudentEmail): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.unfinish", data)
         return output
     }
 
@@ -3925,14 +4429,11 @@ class Module_tutor_examctl {
      *
      * Sets the student as banned and stores the reason, ending their access to the exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async ban(data: {
-        email: string /* Email of the student */
-        reason_ban: string /* Reason the student is banned */
-    }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.ban', data)
+    async ban(data: BanStudent): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.ban", data)
         return output
     }
 
@@ -3941,11 +4442,11 @@ class Module_tutor_examctl {
      *
      * Clears the banned flag and the ban reason, restoring access to the exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async unban(data: { email: string /* Email of the student */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.unban', data)
+    async unban(data: StudentEmail): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.unban", data)
         return output
     }
 
@@ -3954,11 +4455,11 @@ class Module_tutor_examctl {
      *
      * Marks the student as invited, leaving the student out of the ranking. Only available when the exam is a contest.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async invite(data: { email: string /* Email of the student */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.invite', data)
+    async invite(data: StudentEmail): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.invite", data)
         return output
     }
 
@@ -3967,11 +4468,11 @@ class Module_tutor_examctl {
      *
      * Clears the invited flag so the student is included in the ranking. Only available when the exam is a contest.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async uninvite(data: { email: string /* Email of the student */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.uninvite', data)
+    async uninvite(data: StudentEmail): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.uninvite", data)
         return output
     }
 
@@ -3980,14 +4481,11 @@ class Module_tutor_examctl {
      *
      * Adds minutes for every student. Negative values remove time. The reason is appended, separated by "; ".
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async addMinutes(data: {
-        minutes: number /* Minutes to add. A negative value removes time. */
-        reason_inc: string /* Reason for the time change, appended to the existing reason */
-    }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.addMinutes', data)
+    async addMinutes(data: ExamMinutes): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.addMinutes", data)
         return output
     }
 
@@ -3996,16 +4494,47 @@ class Module_tutor_examctl {
      *
      * Adds minutes for one student. Negative values remove time. The reason is appended, separated by "; ".
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: exam, contest
      * 🔐 Authentication: examctl
      */
-    async addStudentMinutes(data: {
-        email: string /* Email of the student */
-        minutes: number /* Minutes to add. A negative value removes time. */
-        reason_inc: string /* Reason for the time change, appended to the existing reason */
-    }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('tutor.examctl.addStudentMinutes', data)
+    async addStudentMinutes(data: StudentMinutes): Promise<void> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.addStudentMinutes", data)
         return output
+    }
+
+    /**
+     * Set a new random code for the exam.
+     *
+     * Generates a new exam code (8 uppercase characters) and updates it for the exam and all enrolled students. Returns the new code.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async changeCode(): Promise<ChangeCode> {
+        const [output, ofiles] = await this.root.execute("tutor.examctl.changeCode", null)
+        return output
+    }
+}
+
+/**
+ *
+ * Supervision of students enrolled in a course. Tutors must pass a course key and may only access students enrolled in courses they tutorize. Administrators may pass an empty course key on submissions and status endpoints to supervise any student by email across all problems and submissions (including exam-linked data); course listing endpoints still require a course key.
+ *
+ */
+class Module_tutor_normalSupervision {
+    private readonly root: JutgeApiClient
+
+    readonly courses: Module_tutor_normalSupervision_courses
+    readonly profile: Module_tutor_normalSupervision_profile
+    readonly statuses: Module_tutor_normalSupervision_statuses
+    readonly submissions: Module_tutor_normalSupervision_submissions
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+        this.courses = new Module_tutor_normalSupervision_courses(root)
+        this.profile = new Module_tutor_normalSupervision_profile(root)
+        this.statuses = new Module_tutor_normalSupervision_statuses(root)
+        this.submissions = new Module_tutor_normalSupervision_submissions(root)
     }
 }
 
@@ -4014,7 +4543,7 @@ class Module_tutor_examctl {
  * Course operations for tutors.
  *
  */
-class Module_tutor_courses {
+class Module_tutor_normalSupervision_courses {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4027,10 +4556,10 @@ class Module_tutor_courses {
      * Returns courses where the user is enrolled as a tutor.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCoursesKeys(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('tutor.courses.getCoursesKeys', null)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.courses.getCoursesKeys", null)
         return output
     }
 
@@ -4040,10 +4569,13 @@ class Module_tutor_courses {
      * Returns name and email for each student enrolled in the given course. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getEnrolledStudents(course_key: string): Promise<EnrolledStudent[]> {
-        const [output, ofiles] = await this.root.execute('tutor.courses.getEnrolledStudents', course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getEnrolledStudents",
+            course_key,
+        )
         return output
     }
 
@@ -4053,10 +4585,13 @@ class Module_tutor_courses {
      * Returns name and email for each tutor enrolled in the given course. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getEnrolledTutors(course_key: string): Promise<EnrolledStudent[]> {
-        const [output, ofiles] = await this.root.execute('tutor.courses.getEnrolledTutors', course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getEnrolledTutors",
+            course_key,
+        )
         return output
     }
 
@@ -4066,10 +4601,13 @@ class Module_tutor_courses {
      * Returns all submissions for all problems in all lists of the course, from all enrolled students. Each submission includes the student user uid, email, time, problem id, verdict, compiler id, and programming language. Gated to courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCourseSubmissions(course_key: string): Promise<CourseSubmission[]> {
-        const [output, ofiles] = await this.root.execute('tutor.courses.getCourseSubmissions', course_key)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.courses.getCourseSubmissions",
+            course_key,
+        )
         return output
     }
 }
@@ -4079,7 +4617,7 @@ class Module_tutor_courses {
  * Student profile operations for tutors.
  *
  */
-class Module_tutor_profile {
+class Module_tutor_normalSupervision_profile {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4092,10 +4630,10 @@ class Module_tutor_profile {
      * Returns the public profile for the given email. Gated to students enrolled in courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async get(email: string): Promise<PublicProfile> {
-        const [output, ofiles] = await this.root.execute('tutor.profile.get', email)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.get", email)
         return output
     }
 
@@ -4105,10 +4643,10 @@ class Module_tutor_profile {
      * Returns the avatar for the given email. Gated to students enrolled in courses the user can tutorize.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAvatar(email: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('tutor.profile.getAvatar', email)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.profile.getAvatar", email)
         return ofiles[0]
     }
 }
@@ -4118,7 +4656,7 @@ class Module_tutor_profile {
  * Student status operations for tutors.
  *
  */
-class Module_tutor_statuses {
+class Module_tutor_normalSupervision_statuses {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4129,10 +4667,10 @@ class Module_tutor_statuses {
      * Get statuses for all abstract problems in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAll(data: { course_key: string; email: string }): Promise<Record<string, AbstractStatus>> {
-        const [output, ofiles] = await this.root.execute('tutor.statuses.getAll', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getAll", data)
         return output
     }
 
@@ -4140,14 +4678,14 @@ class Module_tutor_statuses {
      * Get status for an abstract problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getForAbstractProblem(data: {
         course_key: string
         email: string
         problem_nm: string
     }): Promise<AbstractStatus> {
-        const [output, ofiles] = await this.root.execute('tutor.statuses.getForAbstractProblem', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForAbstractProblem", data)
         return output
     }
 
@@ -4155,10 +4693,23 @@ class Module_tutor_statuses {
      * Get status for a problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
-    async getForProblem(data: { course_key: string; email: string; problem_id: string }): Promise<Status> {
-        const [output, ofiles] = await this.root.execute('tutor.statuses.getForProblem', data)
+    async getForProblem(data: {
+        course_key: string
+        email: string
+        problem_id: string
+    }): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.statuses.getForProblem", data)
         return output
     }
 }
@@ -4168,7 +4719,7 @@ class Module_tutor_statuses {
  * Submission operations for tutors.
  *
  */
-class Module_tutor_submissions {
+class Module_tutor_normalSupervision_submissions {
     private readonly root: JutgeApiClient
 
     constructor(root: JutgeApiClient) {
@@ -4179,14 +4730,17 @@ class Module_tutor_submissions {
      * Get index of all submissions for an abstract problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async indexForAbstractProblem(data: {
         course_key: string
         email: string
         problem_nm: string
     }): Promise<Record<string, Record<string, TutorSubmission>>> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.indexForAbstractProblem', data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.indexForAbstractProblem",
+            data,
+        )
         return output
     }
 
@@ -4194,14 +4748,14 @@ class Module_tutor_submissions {
      * Get index of all submissions for a problem in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async indexForProblem(data: {
         course_key: string
         email: string
         problem_id: string
     }): Promise<Record<string, TutorSubmission>> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.indexForProblem', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.indexForProblem", data)
         return output
     }
 
@@ -4209,14 +4763,17 @@ class Module_tutor_submissions {
      * Get all submissions for a list of abstract problems in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getForAbstractProblems(data: {
         course_key: string
         email: string
         problem_nms: string /* A comma separated list of `problem_nm`s */
     }): Promise<TutorSubmission[]> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getForAbstractProblems', data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getForAbstractProblems",
+            data,
+        )
         return output
     }
 
@@ -4224,10 +4781,10 @@ class Module_tutor_submissions {
      * Get all submissions for a supervised student in a course.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAll(data: { course_key: string; email: string }): Promise<TutorSubmission[]> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getAll', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAll", data)
         return output
     }
 
@@ -4235,7 +4792,7 @@ class Module_tutor_submissions {
      * Get a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async get(data: {
         course_key: string
@@ -4243,7 +4800,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<TutorSubmission> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.get', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.get", data)
         return output
     }
 
@@ -4251,7 +4808,7 @@ class Module_tutor_submissions {
      * Get code for a submission as a string in base64.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCodeAsB64(data: {
         course_key: string
@@ -4259,7 +4816,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<string> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getCodeAsB64', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getCodeAsB64", data)
         return output
     }
 
@@ -4267,7 +4824,7 @@ class Module_tutor_submissions {
      * Get compilation errors for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCompilationErrors(data: {
         course_key: string
@@ -4275,7 +4832,10 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<CompilationErrors> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getCompilationErrors', data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getCompilationErrors",
+            data,
+        )
         return output
     }
 
@@ -4283,7 +4843,7 @@ class Module_tutor_submissions {
      * Get code metrics for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getCodeMetrics(data: {
         course_key: string
@@ -4291,7 +4851,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<CodeMetrics | null> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getCodeMetrics', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getCodeMetrics", data)
         return output
     }
 
@@ -4299,7 +4859,7 @@ class Module_tutor_submissions {
      * Get partial scoring for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getScoring(data: {
         course_key: string
@@ -4307,7 +4867,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<Scoring> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getScoring', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getScoring", data)
         return output
     }
 
@@ -4315,7 +4875,7 @@ class Module_tutor_submissions {
      * Get list of awards ids for a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAwards(data: {
         course_key: string
@@ -4323,7 +4883,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getAwards', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAwards", data)
         return output
     }
 
@@ -4331,7 +4891,7 @@ class Module_tutor_submissions {
      * Get analysis of a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getAnalysis(data: {
         course_key: string
@@ -4339,7 +4899,7 @@ class Module_tutor_submissions {
         problem_id: string
         submission_id: string
     }): Promise<SubmissionAnalysis[]> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getAnalysis', data)
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getAnalysis", data)
         return output
     }
 
@@ -4347,7 +4907,7 @@ class Module_tutor_submissions {
      * Get a (public) testcase analysis of a submission.
      *
      * 🗂️ Domains: jutge
-     * 🔐 Authentication: tutor
+     * 🔐 Authentication: tutorOrAdmin
      */
     async getTestcaseAnalysis(data: {
         course_key: string
@@ -4356,7 +4916,348 @@ class Module_tutor_submissions {
         submission_id: string
         testcase: string
     }): Promise<TestcaseAnalysis> {
-        const [output, ofiles] = await this.root.execute('tutor.submissions.getTestcaseAnalysis', data)
+        const [output, ofiles] = await this.root.execute(
+            "tutor.normalSupervision.submissions.getTestcaseAnalysis",
+            data,
+        )
+        return output
+    }
+
+    /**
+     * Get a student quiz attempt. The answer key is not included.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: tutorOrAdmin
+     */
+    async getQuiz(data: {
+        course_key: string
+        email: string
+        problem_id: string
+        submission_id: string
+    }): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("tutor.normalSupervision.submissions.getQuiz", data)
+        return output
+    }
+}
+
+/**
+ *
+ * Supervision of students in an exam. Available to the exam owner and the tutors of its course.
+ *
+ */
+class Module_tutor_examSupervision {
+    private readonly root: JutgeApiClient
+
+    readonly profile: Module_tutor_examSupervision_profile
+    readonly statuses: Module_tutor_examSupervision_statuses
+    readonly submissions: Module_tutor_examSupervision_submissions
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+        this.profile = new Module_tutor_examSupervision_profile(root)
+        this.statuses = new Module_tutor_examSupervision_statuses(root)
+        this.submissions = new Module_tutor_examSupervision_submissions(root)
+    }
+}
+
+/**
+ *
+ * Student profile operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_profile {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get the public profile of a student in the exam.
+     *
+     * Returns the public profile for the given email. The student must be on the exam roster.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async get(email: string): Promise<PublicProfile> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.profile.get", email)
+        return output
+    }
+
+    /**
+     * Returns the avatar of a student in the exam as a PNG file.
+     *
+     * Returns the avatar for the given email. The student must be on the exam roster.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAvatar(email: string): Promise<Download> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.profile.getAvatar", email)
+        return ofiles[0]
+    }
+}
+
+/**
+ *
+ * Student status operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_statuses {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get statuses for all abstract problems in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAll(data: { email: string }): Promise<Record<string, AbstractStatus>> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getAll", data)
+        return output
+    }
+
+    /**
+     * Get status for an abstract problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForAbstractProblem(data: { email: string; problem_nm: string }): Promise<AbstractStatus> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getForAbstractProblem", data)
+        return output
+    }
+
+    /**
+     * Get status for a problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForProblem(data: {
+        email: string
+        problem_id: string
+    }): Promise<{
+        problem_id: string
+        problem_nm: string
+        nb_submissions: number
+        nb_pending_submissions: number
+        nb_accepted_submissions: number
+        nb_rejected_submissions: number
+        nb_scored_submissions: number
+        status: string
+    }> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.statuses.getForProblem", data)
+        return output
+    }
+}
+
+/**
+ *
+ * Submission operations for an exam.
+ *
+ */
+class Module_tutor_examSupervision_submissions {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Get index of all submissions for an abstract problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async indexForAbstractProblem(data: {
+        email: string
+        problem_nm: string
+    }): Promise<Record<string, Record<string, TutorSubmission>>> {
+        const [output, ofiles] = await this.root.execute(
+            "tutor.examSupervision.submissions.indexForAbstractProblem",
+            data,
+        )
+        return output
+    }
+
+    /**
+     * Get index of all submissions for a problem in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async indexForProblem(data: { email: string; problem_id: string }): Promise<Record<string, TutorSubmission>> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.indexForProblem", data)
+        return output
+    }
+
+    /**
+     * Get all submissions for a list of abstract problems in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getForAbstractProblems(data: {
+        email: string
+        problem_nms: string /* A comma separated list of `problem_nm`s */
+    }): Promise<TutorSubmission[]> {
+        const [output, ofiles] = await this.root.execute(
+            "tutor.examSupervision.submissions.getForAbstractProblems",
+            data,
+        )
+        return output
+    }
+
+    /**
+     * Get all submissions for a supervised student in the exam.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAll(data: { email: string }): Promise<TutorSubmission[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAll", data)
+        return output
+    }
+
+    /**
+     * Get a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async get(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<TutorSubmission> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.get", data)
+        return output
+    }
+
+    /**
+     * Get code for a submission as a string in base64.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCodeAsB64(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<string> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCodeAsB64", data)
+        return output
+    }
+
+    /**
+     * Get compilation errors for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCompilationErrors(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<CompilationErrors> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCompilationErrors", data)
+        return output
+    }
+
+    /**
+     * Get code metrics for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getCodeMetrics(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<CodeMetrics | null> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getCodeMetrics", data)
+        return output
+    }
+
+    /**
+     * Get partial scoring for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getScoring(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<Scoring> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getScoring", data)
+        return output
+    }
+
+    /**
+     * Get list of awards ids for a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAwards(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<string[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAwards", data)
+        return output
+    }
+
+    /**
+     * Get analysis of a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getAnalysis(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<SubmissionAnalysis[]> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getAnalysis", data)
+        return output
+    }
+
+    /**
+     * Get a (public) testcase analysis of a submission.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getTestcaseAnalysis(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+        testcase: string
+    }): Promise<TestcaseAnalysis> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getTestcaseAnalysis", data)
+        return output
+    }
+
+    /**
+     * Get a student quiz attempt. The answer key is not included.
+     *
+     * 🗂️ Domains: exam, contest
+     * 🔐 Authentication: examctl
+     */
+    async getQuiz(data: {
+        email: string
+        problem_id: string
+        submission_id: string /* Exam submission id */
+    }): Promise<QuizAttempt> {
+        const [output, ofiles] = await this.root.execute("tutor.examSupervision.submissions.getQuiz", data)
         return output
     }
 }
@@ -4406,11 +5307,11 @@ class Module_instructor_documents {
     /**
      * Get index of all documents.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async index(): Promise<Record<string, Document>> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.index', null)
+        const [output, ofiles] = await this.root.execute("instructor.documents.index", null)
         return output
     }
 
@@ -4419,66 +5320,66 @@ class Module_instructor_documents {
      *
      * The file content is not included in the response.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async get(document_nm: string): Promise<Document> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.get', document_nm)
+        const [output, ofiles] = await this.root.execute("instructor.documents.get", document_nm)
         return output
     }
 
     /**
      * Get PDF of a document.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getPdf(document_nm: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.getPdf', document_nm)
+        const [output, ofiles] = await this.root.execute("instructor.documents.getPdf", document_nm)
         return ofiles[0]
     }
 
     /**
      * Get ZIP of a document.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getZip(document_nm: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.getZip', document_nm)
+        const [output, ofiles] = await this.root.execute("instructor.documents.getZip", document_nm)
         return ofiles[0]
     }
 
     /**
      * Create a new document.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async create(data: DocumentCreation, ifile: File): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.create', data, [ifile])
+        const [output, ofiles] = await this.root.execute("instructor.documents.create", data, [ifile])
         return output
     }
 
     /**
      * Update a document.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async update(data: DocumentCreation, ifile: File): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.update', data, [ifile])
+        const [output, ofiles] = await this.root.execute("instructor.documents.update", data, [ifile])
         return output
     }
 
     /**
      * Remove a document.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async remove(document_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.documents.remove', document_nm)
+        const [output, ofiles] = await this.root.execute("instructor.documents.remove", document_nm)
         return output
     }
 }
@@ -4498,55 +5399,55 @@ class Module_instructor_lists {
     /**
      * Get index of all lists.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async index(): Promise<Record<string, InstructorBriefList>> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.index', null)
+        const [output, ofiles] = await this.root.execute("instructor.lists.index", null)
         return output
     }
 
     /**
      * Get a list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async get(list_nm: string): Promise<InstructorList> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.get', list_nm)
+        const [output, ofiles] = await this.root.execute("instructor.lists.get", list_nm)
         return output
     }
 
     /**
      * Create a new list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async create(data: InstructorListCreation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.create', data)
+        const [output, ofiles] = await this.root.execute("instructor.lists.create", data)
         return output
     }
 
     /**
      * Update an existing list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async update(data: InstructorListCreation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.update', data)
+        const [output, ofiles] = await this.root.execute("instructor.lists.update", data)
         return output
     }
 
     /**
      * Delete an existing list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async remove(list_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.remove', list_nm)
+        const [output, ofiles] = await this.root.execute("instructor.lists.remove", list_nm)
         return output
     }
 
@@ -4555,33 +5456,33 @@ class Module_instructor_lists {
      *
      * At some point, endpoints related to archiving lists should change as the archive bit will be an attribute of each list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getArchived(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.getArchived', null)
+        const [output, ofiles] = await this.root.execute("instructor.lists.getArchived", null)
         return output
     }
 
     /**
      * Archive a list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async archive(list_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.archive', list_nm)
+        const [output, ofiles] = await this.root.execute("instructor.lists.archive", list_nm)
         return output
     }
 
     /**
      * Unarchive a list.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async unarchive(list_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.lists.unarchive', list_nm)
+        const [output, ofiles] = await this.root.execute("instructor.lists.unarchive", list_nm)
         return output
     }
 }
@@ -4611,22 +5512,22 @@ class Module_instructor_courses {
     /**
      * Get index of all courses.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async index(): Promise<Record<string, InstructorBriefCourse>> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.index', null)
+        const [output, ofiles] = await this.root.execute("instructor.courses.index", null)
         return output
     }
 
     /**
      * Get a course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async get(course_nm: string): Promise<InstructorCourse> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.get', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.get", course_nm)
         return output
     }
 
@@ -4635,11 +5536,11 @@ class Module_instructor_courses {
      *
      * Only invited students and tutors are taken into account. Enrolled and pending students and tutors are ignored, as these are managed by the system.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async create(data: InstructorCourseCreation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.create', data)
+        const [output, ofiles] = await this.root.execute("instructor.courses.create", data)
         return output
     }
 
@@ -4648,11 +5549,11 @@ class Module_instructor_courses {
      *
      * Only invited students and tutors are taken into account. Enrolled and pending students and tutors are ignored, as these are managed by the system.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async update(data: InstructorCourseUpdate): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.update', data)
+        const [output, ofiles] = await this.root.execute("instructor.courses.update", data)
         return output
     }
 
@@ -4661,11 +5562,11 @@ class Module_instructor_courses {
      *
      * A course should not be deleted. Ask a system administrator to remove it if you really need it.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async remove(course_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.remove', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.remove", course_nm)
         return output
     }
 
@@ -4674,11 +5575,11 @@ class Module_instructor_courses {
      *
      * Please do not abuse.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async sendInviteToStudents(course_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.sendInviteToStudents', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.sendInviteToStudents", course_nm)
         return output
     }
 
@@ -4687,33 +5588,33 @@ class Module_instructor_courses {
      *
      * Please do not abuse.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async sendInviteToTutors(course_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.sendInviteToTutors', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.sendInviteToTutors", course_nm)
         return output
     }
 
     /**
      * Get the profiles of the students enrolled in the course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getStudentProfiles(course_nm: string): Promise<Record<string, StudentProfile>> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.getStudentProfiles', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.getStudentProfiles", course_nm)
         return output
     }
 
     /**
      * Get the profiles of the tutors enrolled in the course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getTutorProfiles(course_nm: string): Promise<Record<string, StudentProfile>> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.getTutorProfiles', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.getTutorProfiles", course_nm)
         return output
     }
 
@@ -4722,33 +5623,33 @@ class Module_instructor_courses {
      *
      * At some point, endpoints related to archiving courses should change as the archive bit will be an attribute of each course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getArchived(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.getArchived', null)
+        const [output, ofiles] = await this.root.execute("instructor.courses.getArchived", null)
         return output
     }
 
     /**
      * Archive a course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async archive(course_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.archive', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.archive", course_nm)
         return output
     }
 
     /**
      * Unarchive a course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async unarchive(course_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.courses.unarchive', course_nm)
+        const [output, ofiles] = await this.root.execute("instructor.courses.unarchive", course_nm)
         return output
     }
 }
@@ -4773,69 +5674,69 @@ class Module_instructor_exams {
     /**
      * Get index of all exams.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async index(): Promise<Record<string, InstructorBriefExam>> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.index', null)
+        const [output, ofiles] = await this.root.execute("instructor.exams.index", null)
         return output
     }
 
     /**
      * Get an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async get(exam_nm: string): Promise<InstructorExam> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.get', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.get", exam_nm)
         return output
     }
 
     /**
      * Get documents of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getDocuments(exam_nm: string): Promise<InstructorExamDocument[]> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getDocuments', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getDocuments", exam_nm)
         return output
     }
 
     /**
      * Get problems of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getProblems(exam_nm: string): Promise<InstructorExamProblem[]> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getProblems', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getProblems", exam_nm)
         return output
     }
 
     /**
      * Get students of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getStudents(exam_nm: string): Promise<InstructorExamStudent[]> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getStudents', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getStudents", exam_nm)
         return output
     }
 
     /**
      * Get an student of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getStudent(data: {
         exam_nm: string /* Exam name */
         email: string /* Email of the student */
     }): Promise<InstructorExamStudent> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getStudent', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getStudent", data)
         return output
     }
 
@@ -4844,14 +5745,14 @@ class Module_instructor_exams {
      *
      * Meant for real-time streaming of submissions, most instructors will possibly prefer getSubmissionsPack.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getSubmissions(data: {
         exam_nm: string /* Exam name */
         options: InstructorExamSubmissionsOptions
     }): Promise<WebStream> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getSubmissions', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getSubmissions", data)
         return output
     }
 
@@ -4860,128 +5761,128 @@ class Module_instructor_exams {
      *
      * This endpoint will prepare the pack in the background and return a link to download it later. Packs take some time to be prepared, and are deleted after 24 hours. This is the preferred endpoint for most instructors, as it is simpler to use than getSubmissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getSubmissionsPack(data: {
         exam_nm: string /* Exam name */
         options: InstructorExamSubmissionsOptions
     }): Promise<Pack> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getSubmissionsPack', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getSubmissionsPack", data)
         return output
     }
 
     /**
      * Get statistics of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getStatistics(exam_nm: string): Promise<ExamStatistics> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getStatistics', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getStatistics", exam_nm)
         return output
     }
 
     /**
      * Create a new exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async create(data: InstructorExamCreation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.create', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.create", data)
         return output
     }
 
     /**
      * Update an existing exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async update(data: InstructorExamUpdate): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.update', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.update", data)
         return output
     }
 
     /**
      * Update documents of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async updateDocuments(data: {
         exam_nm: string /* Exam name */
         document_nms: string[] /* Document names */
     }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.updateDocuments', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.updateDocuments", data)
         return output
     }
 
     /**
      * Update compilers of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async updateCompilers(data: {
         exam_nm: string /* Exam name */
         compiler_ids: string[] /* Compiler IDs */
     }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.updateCompilers', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.updateCompilers", data)
         return output
     }
 
     /**
      * Update problems of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async updateProblems(data: {
         exam_nm: string /* Exam name */
         problems: InstructorExamProblem[] /* Problems of the exam */
     }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.updateProblems', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.updateProblems", data)
         return output
     }
 
     /**
      * Update students of an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async updateStudents(data: {
         exam_nm: string /* Exam name */
         students: InstructorExamStudent[] /* Students of the exam */
     }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.updateStudents', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.updateStudents", data)
         return output
     }
 
     /**
      * Add students to an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async addStudents(data: {
         exam_nm: string /* Exam name */
         students: InstructorExamStudent[] /* Students of the exam */
     }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.addStudents', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.addStudents", data)
         return output
     }
 
     /**
      * Remove students from an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async removeStudents(data: { exam_nm: string /* Exam name */; emails: string[] /* emails */ }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.removeStudents', data)
+        const [output, ofiles] = await this.root.execute("instructor.exams.removeStudents", data)
         return output
     }
 
@@ -4990,11 +5891,11 @@ class Module_instructor_exams {
      *
      * Note: An exam can only be deleted if it has not started.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async remove(exam_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.remove', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.remove", exam_nm)
         return output
     }
 
@@ -5003,33 +5904,33 @@ class Module_instructor_exams {
      *
      * At some point, endpoints related to archiving exams should change as the archive bit will be an attribute of each exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getArchived(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getArchived', null)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getArchived", null)
         return output
     }
 
     /**
      * Archive an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async archive(exam_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.archive', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.archive", exam_nm)
         return output
     }
 
     /**
      * Unarchive an exam.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async unarchive(exam_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.unarchive', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.unarchive", exam_nm)
         return output
     }
 
@@ -5038,11 +5939,11 @@ class Module_instructor_exams {
      *
      * Under development.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getRanking(exam_nm: string): Promise<Ranking> {
-        const [output, ofiles] = await this.root.execute('instructor.exams.getRanking', exam_nm)
+        const [output, ofiles] = await this.root.execute("instructor.exams.getRanking", exam_nm)
         return output
     }
 }
@@ -5062,11 +5963,11 @@ class Module_instructor_problems {
     /**
      * Get the list of own problems.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getOwnProblems(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getOwnProblems', null)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getOwnProblems", null)
         return output
     }
 
@@ -5079,66 +5980,66 @@ class Module_instructor_problems {
      *        With shared solutions, the solutions are shared with instructors.
      *
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async setSharingSettings(data: SharingSettings): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.setSharingSettings', data)
+        const [output, ofiles] = await this.root.execute("instructor.problems.setSharingSettings", data)
         return output
     }
 
     /**
      * Get the sharing settings of a problem.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getSharingSettings(problem_nm: string): Promise<SharingSettings> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getSharingSettings', problem_nm)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getSharingSettings", problem_nm)
         return output
     }
 
     /**
      * Get the sharing settings of all problems.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getAllSharingSettings(): Promise<SharingSettings[]> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getAllSharingSettings', null)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getAllSharingSettings", null)
         return output
     }
 
     /**
      * Get alerts for one problem.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getAlerts(problem_nm: string): Promise<ProblemAlerts> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getAlerts', problem_nm)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getAlerts", problem_nm)
         return output
     }
 
     /**
      * Get alerts for all problems.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getAllAlerts(): Promise<ProblemAlerts[]> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getAllAlerts', null)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getAllAlerts", null)
         return output
     }
 
     /**
      * Share a problem with users.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async shareWith(data: ShareWithInp): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.shareWith', data)
+        const [output, ofiles] = await this.root.execute("instructor.problems.shareWith", data)
         return output
     }
 
@@ -5147,11 +6048,11 @@ class Module_instructor_problems {
      *
      * If the reason is null or empty, the problem is undeprecated.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async setDeprecation(data: Deprecation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.setDeprecation', data)
+        const [output, ofiles] = await this.root.execute("instructor.problems.setDeprecation", data)
         return output
     }
 
@@ -5160,11 +6061,11 @@ class Module_instructor_problems {
      *
      * The buckets are sorted by the number of problems in each bucket by total number of submissions. The data is refreshed every hour.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getProblemPopularityBuckets(): Promise<ProblemPopularityBucketEntry[]> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getProblemPopularityBuckets', null)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getProblemPopularityBuckets", null)
         return output
     }
 
@@ -5173,22 +6074,22 @@ class Module_instructor_problems {
      *
      * This function is useful to produce statistics about the submissions for an abstract problem. The user ids are anonymized using a nonce.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getAnonymousSubmissions(problem_nm: string): Promise<ProblemAnonymousSubmission[]> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.getAnonymousSubmissions', problem_nm)
+        const [output, ofiles] = await this.root.execute("instructor.problems.getAnonymousSubmissions", problem_nm)
         return output
     }
 
     /**
      * Download a problem as a ZIP file.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async download(problem_nm: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.download', problem_nm)
+        const [output, ofiles] = await this.root.execute("instructor.problems.download", problem_nm)
         return ofiles[0]
     }
 
@@ -5197,11 +6098,11 @@ class Module_instructor_problems {
      *
      * This endpoint uses terminal web streaming: It returns an id from which the problem feedback is streamed over <URL>/api/webstreams/<id>.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async create(passcode: string, ifile: File): Promise<WebStream> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.create', passcode, [ifile])
+        const [output, ofiles] = await this.root.execute("instructor.problems.create", passcode, [ifile])
         return output
     }
 
@@ -5210,11 +6111,11 @@ class Module_instructor_problems {
      *
      * This endpoint uses terminal web streaming: It returns an id from which the problem feedback is streamed over <URL>/api/webstreams/<id>.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async update(problem_nm: string, ifile: File): Promise<WebStream> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.update', problem_nm, [ifile])
+        const [output, ofiles] = await this.root.execute("instructor.problems.update", problem_nm, [ifile])
         return output
     }
 
@@ -5223,11 +6124,11 @@ class Module_instructor_problems {
      *
      * A problem can only be removed if it has few submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async remove(problem_nm: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('instructor.problems.remove', problem_nm)
+        const [output, ofiles] = await this.root.execute("instructor.problems.remove", problem_nm)
         return output
     }
 }
@@ -5249,11 +6150,11 @@ class Module_instructor_queries {
      *
      * Returns a list of submissions for a given problem for all students of a given course. Each submission includes the email, time, problem name, problem id, verdict, and IP address. The list is ordered by email and time. Known as ricard01 in the past.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getCourseProblemSubmissions(data: { course_nm: string; problem_nm: string }): Promise<SubmissionsQuery> {
-        const [output, ofiles] = await this.root.execute('instructor.queries.getCourseProblemSubmissions', data)
+        const [output, ofiles] = await this.root.execute("instructor.queries.getCourseProblemSubmissions", data)
         return output
     }
 
@@ -5262,11 +6163,11 @@ class Module_instructor_queries {
      *
      * Returns a list of submissions for all problems in a given list for all students of a given course. Each submission includes the email, time, problem name, problem id, verdict, and IP address. The list is ordered by email, problem id and time. Known as ricard02 in the past.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getCourseListSubmissions(data: { course_nm: string; list_nm: string }): Promise<SubmissionsQuery> {
-        const [output, ofiles] = await this.root.execute('instructor.queries.getCourseListSubmissions', data)
+        const [output, ofiles] = await this.root.execute("instructor.queries.getCourseListSubmissions", data)
         return output
     }
 }
@@ -5286,33 +6187,33 @@ class Module_instructor_tags {
     /**
      * Get list of all tags.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async index(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.tags.index', null)
+        const [output, ofiles] = await this.root.execute("instructor.tags.index", null)
         return output
     }
 
     /**
      * Get all tags with their problems.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async getDict(): Promise<TagsDict> {
-        const [output, ofiles] = await this.root.execute('instructor.tags.getDict', null)
+        const [output, ofiles] = await this.root.execute("instructor.tags.getDict", null)
         return output
     }
 
     /**
      * Get all problems with a given tag.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: instructor
      */
     async get(tag: string): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.tags.get', tag)
+        const [output, ofiles] = await this.root.execute("instructor.tags.get", tag)
         return output
     }
 }
@@ -5336,7 +6237,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async supportedModels(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.supportedModels', null)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.supportedModels", null)
         return output
     }
 
@@ -5347,7 +6248,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async supportedImageModels(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.supportedImageModels', null)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.supportedImageModels", null)
         return output
     }
 
@@ -5360,7 +6261,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async getPrices(): Promise<ModelPrices> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.getPrices', null)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.getPrices", null)
         return output
     }
 
@@ -5373,7 +6274,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async chat(data: ChatPrompt): Promise<WebStream> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.chat', data)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.chat", data)
         return output
     }
 
@@ -5386,7 +6287,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async createImage(data: CreateImageInput): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.createImage', data)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.createImage", data)
         return ofiles[0]
     }
 
@@ -5397,7 +6298,7 @@ class Module_instructor_jutgeai {
      * 🔐 Authentication: instructor
      */
     async getLlmUsage(): Promise<LlmUsageEntry[]> {
-        const [output, ofiles] = await this.root.execute('instructor.jutgeai.getLlmUsage', null)
+        const [output, ofiles] = await this.root.execute("instructor.jutgeai.getLlmUsage", null)
         return output
     }
 }
@@ -5417,44 +6318,103 @@ class Module_games {
     /**
      * Get list of problems that are games.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: competitions
      */
     async getGames(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('games.getGames', null)
+        const [output, ofiles] = await this.root.execute("games.getGames", null)
         return output
     }
 
     /**
      * Get dummy player for a game.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: competitions
      */
     async getDummy(problem_id: string): Promise<string> {
-        const [output, ofiles] = await this.root.execute('games.getDummy', problem_id)
+        const [output, ofiles] = await this.root.execute("games.getDummy", problem_id)
         return output
     }
 
     /**
      * Get a ZIP file with the viewer for a game.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: competitions
      */
     async getViewer(problem_id: string): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('games.getViewer', problem_id)
+        const [output, ofiles] = await this.root.execute("games.getViewer", problem_id)
         return ofiles[0]
     }
 
     /**
      * Submit a match for a game (combat or competition match).
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: competitions
      */
     async submitMatch(data: SubmitMatchIn): Promise<NewSubmissionOut> {
-        const [output, ofiles] = await this.root.execute('games.submitMatch', data)
+        const [output, ofiles] = await this.root.execute("games.submitMatch", data)
+        return output
+    }
+}
+
+/**
+ *
+ *
+Public contest arena. A contest is an exam with contest set to 1.
+These operations are available to any user, including guests, on every domain.
+
+ *
+ */
+class Module_arena {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * List all available contests.
+     *
+     * Returns every contest, with its title, expected start time, running time, owner username, exam name, course name and instructor name. Contests are sorted by the absolute distance between the expected start time and the current time, then by title and exam name.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getContests(): Promise<ArenaContests> {
+        const [output, ofiles] = await this.root.execute("arena.getContests", null)
+        return output
+    }
+
+    /**
+     * Get the ranking of a contest.
+     *
+     * Returns the ranking of the contest owned by the given username with the given exam name. The ranking is not available before the contest has started.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getRanking(data: ArenaRankingIn): Promise<Ranking> {
+        const [output, ofiles] = await this.root.execute("arena.getRanking", data)
+        return output
+    }
+
+    /**
+     * Get the latest submissions to a contest.
+     *
+     * Returns the most recent submissions to the contest, up to the given limit, with student name, problem, verdict, and compiler.
+     *
+     * 🗂️ Domains: jutge, exam, contest
+     * 🔐 Authentication: any
+     */
+    async getQueue(data: {
+        username: string /* Username of the contest owner */
+        exam_nm: string /* Exam name of the contest */
+        limit: number /* Maximum number of submissions to return */
+    }): Promise<ArenaQueueItem[]> {
+        const [output, ofiles] = await this.root.execute("arena.getQueue", data)
         return output
     }
 }
@@ -5468,6 +6428,7 @@ class Module_admin {
     private readonly root: JutgeApiClient
 
     readonly instructors: Module_admin_instructors
+    readonly jutgeai: Module_admin_jutgeai
     readonly courses: Module_admin_courses
     readonly users: Module_admin_users
     readonly dashboard: Module_admin_dashboard
@@ -5479,6 +6440,7 @@ class Module_admin {
     constructor(root: JutgeApiClient) {
         this.root = root
         this.instructors = new Module_admin_instructors(root)
+        this.jutgeai = new Module_admin_jutgeai(root)
         this.courses = new Module_admin_courses(root)
         this.users = new Module_admin_users(root)
         this.dashboard = new Module_admin_dashboard(root)
@@ -5504,33 +6466,59 @@ class Module_admin_instructors {
     /**
      * Get instructors.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async get(): Promise<InstructorEntries> {
-        const [output, ofiles] = await this.root.execute('admin.instructors.get', null)
+        const [output, ofiles] = await this.root.execute("admin.instructors.get", null)
         return output
     }
 
     /**
      * Add an instructor.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async add(data: { email: string; username: string }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.instructors.add', data)
+        const [output, ofiles] = await this.root.execute("admin.instructors.add", data)
         return output
     }
 
     /**
      * Remove an instructor.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async remove(email: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.instructors.remove', email)
+        const [output, ofiles] = await this.root.execute("admin.instructors.remove", email)
+        return output
+    }
+}
+
+/**
+ *
+ * No description yet
+ *
+ */
+class Module_admin_jutgeai {
+    private readonly root: JutgeApiClient
+
+    constructor(root: JutgeApiClient) {
+        this.root = root
+    }
+
+    /**
+     * Audit AI usage per instructor.
+     *
+     * Returns an usage report for instructors with at least one JutgeAI audit row in the selected period (or ever, if no dates). Includes identity, totals, estimated text cost (OpenRouter prices), breakdowns by model and label, and optional raw audit entries. Sorted by estimated cost, then output tokens.
+     *
+     * 🗂️ Domains: jutge
+     * 🔐 Authentication: admin
+     */
+    async getInstructorAiUsage(data: GetInstructorAiUsageInput): Promise<InstructorAiUsageReport> {
+        const [output, ofiles] = await this.root.execute("admin.jutgeai.getInstructorAiUsage", data)
         return output
     }
 }
@@ -5550,22 +6538,22 @@ class Module_admin_courses {
     /**
      * Get all courses from all instructors.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAll(): Promise<AdminCourses> {
-        const [output, ofiles] = await this.root.execute('admin.courses.getAll', null)
+        const [output, ofiles] = await this.root.execute("admin.courses.getAll", null)
         return output
     }
 
     /**
      * Set the public and official fields of a course.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async setPublicAndOfficial(data: AdminCourseSetPublicAndOfficial): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.courses.setPublicAndOfficial', data)
+        const [output, ofiles] = await this.root.execute("admin.courses.setPublicAndOfficial", data)
         return output
     }
 }
@@ -5585,88 +6573,88 @@ class Module_admin_users {
     /**
      * Count users
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async count(): Promise<number> {
-        const [output, ofiles] = await this.root.execute('admin.users.count', null)
+        const [output, ofiles] = await this.root.execute("admin.users.count", null)
         return output
     }
 
     /**
      * Create a user
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async create(data: UserCreation): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.users.create', data)
+        const [output, ofiles] = await this.root.execute("admin.users.create", data)
         return output
     }
 
     /**
      * Remove a user
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async remove(email: string): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.users.remove', email)
+        const [output, ofiles] = await this.root.execute("admin.users.remove", email)
         return output
     }
 
     /**
      * Set a password for a user
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async setPassword(data: { email: string; password: string; message: string }): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.users.setPassword', data)
+        const [output, ofiles] = await this.root.execute("admin.users.setPassword", data)
         return output
     }
 
     /**
      * Get all profiles of users whose email or name contains a specific string
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getProfiles(data: string): Promise<ProfileForAdmin[]> {
-        const [output, ofiles] = await this.root.execute('admin.users.getProfiles', data)
+        const [output, ofiles] = await this.root.execute("admin.users.getProfiles", data)
         return output
     }
 
     /**
      * Get all users (well, just email and name) whose email contains a specific string
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAllWithEmail(data: string): Promise<UsersEmailsAndNames> {
-        const [output, ofiles] = await this.root.execute('admin.users.getAllWithEmail', data)
+        const [output, ofiles] = await this.root.execute("admin.users.getAllWithEmail", data)
         return output
     }
 
     /**
      * Get a list of emails of spam users
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getSpamUsers(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('admin.users.getSpamUsers', null)
+        const [output, ofiles] = await this.root.execute("admin.users.getSpamUsers", null)
         return output
     }
 
     /**
      * Remove spam users
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async removeSpamUsers(data: string[]): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.users.removeSpamUsers', data)
+        const [output, ofiles] = await this.root.execute("admin.users.removeSpamUsers", data)
         return output
     }
 }
@@ -5686,99 +6674,99 @@ class Module_admin_dashboard {
     /**
      * Get all admin dashboard items.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAll(): Promise<AdminDashboard> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getAll', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getAll", null)
         return output
     }
 
     /**
      * Get database info.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDatabasesInfo(): Promise<DatabasesInfo> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getDatabasesInfo', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getDatabasesInfo", null)
         return output
     }
 
     /**
      * Get free disk space.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getFreeDiskSpace(): Promise<FreeDiskSpace> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getFreeDiskSpace', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getFreeDiskSpace", null)
         return output
     }
 
     /**
      * Get recent connected users.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getRecentConnectedUsers(): Promise<RecentConnectedUsers> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getRecentConnectedUsers', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getRecentConnectedUsers", null)
         return output
     }
 
     /**
      * Get recent load averages.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getRecentLoadAverages(): Promise<RecentLoadAverages> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getRecentLoadAverages', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getRecentLoadAverages", null)
         return output
     }
 
     /**
      * Get recent submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getRecentSubmissions(): Promise<RecentSubmissions> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getRecentSubmissions', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getRecentSubmissions", null)
         return output
     }
 
     /**
      * Get submissions histograms.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getSubmissionsHistograms(): Promise<SubmissionsHistograms> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getSubmissionsHistograms', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getSubmissionsHistograms", null)
         return output
     }
 
     /**
      * Get zombies.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getZombies(): Promise<Zombies> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getZombies', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getZombies", null)
         return output
     }
 
     /**
      * Get upcoming exams
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getUpcomingExams(data: { daysBefore: number; daysAfter: number }): Promise<UpcomingExams> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getUpcomingExams', data)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getUpcomingExams", data)
         return output
     }
 
@@ -5787,11 +6775,11 @@ class Module_admin_dashboard {
      *
      * This endpoint retrieves the status of PM2 processes as reported by `pm2 jlist`.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getPM2Status(): Promise<any> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getPM2Status', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getPM2Status", null)
         return output
     }
 
@@ -5800,11 +6788,11 @@ class Module_admin_dashboard {
      *
      * This endpoint retrieves the status of docker processes as reported by `docker ps --all`.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDockerStatus(): Promise<any> {
-        const [output, ofiles] = await this.root.execute('admin.dashboard.getDockerStatus', null)
+        const [output, ofiles] = await this.root.execute("admin.dashboard.getDockerStatus", null)
         return output
     }
 }
@@ -5826,11 +6814,11 @@ class Module_admin_queue {
      *
      * The `limit` parameter tells the number of submissions to retrieve. The `verdicts` parameter is an array of verdicts to filter the submissions. If no verdicts are provided, all submissions will be retrieved.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getQueue(data: QueueQuery): Promise<SubmissionQueueItems> {
-        const [output, ofiles] = await this.root.execute('admin.queue.getQueue', data)
+        const [output, ofiles] = await this.root.execute("admin.queue.getQueue", data)
         return output
     }
 }
@@ -5852,88 +6840,88 @@ class Module_admin_tasks {
      *
      * Purge expired access tokens (call it from time to time, it does not hurt)
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async purgeAuthTokens(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.purgeAuthTokens', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.purgeAuthTokens", null)
         return output
     }
 
     /**
      * Clear all memoization caches.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async clearCaches(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.clearCaches', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.clearCaches", null)
         return output
     }
 
     /**
      * Fatalize IE submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async fatalizeIEs(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.fatalizeIEs', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.fatalizeIEs", null)
         return output
     }
 
     /**
      * Fatalize pending submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async fatalizePendings(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.fatalizePendings', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.fatalizePendings", null)
         return output
     }
 
     /**
      * Resubmit IE submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async resubmitIEs(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.resubmitIEs', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.resubmitIEs", null)
         return output
     }
 
     /**
      * Resubmit pending submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async resubmitPendings(): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.resubmitPendings', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.resubmitPendings", null)
         return output
     }
 
     /**
      * Get full text search database status.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getFullTextSearchDatabase(): Promise<Download> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.getFullTextSearchDatabase', null)
+        const [output, ofiles] = await this.root.execute("admin.tasks.getFullTextSearchDatabase", null)
         return ofiles[0]
     }
 
     /**
      * Update semantic search database.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async updateSemanticSearchDatabase(data: string, ifile: File): Promise<void> {
-        const [output, ofiles] = await this.root.execute('admin.tasks.updateSemanticSearchDatabase', data, [ifile])
+        const [output, ofiles] = await this.root.execute("admin.tasks.updateSemanticSearchDatabase", data, [ifile])
         return output
     }
 }
@@ -5953,167 +6941,167 @@ class Module_admin_stats {
     /**
      * Get counters.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getCounters(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getCounters', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getCounters", null)
         return output
     }
 
     /**
      * Get distribution of verdicts.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfVerdicts(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfVerdicts', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfVerdicts", null)
         return output
     }
 
     /**
      * Get distribution of verdicts by year.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfVerdictsByYear(): Promise<Record<string, number>[]> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfVerdictsByYear', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfVerdictsByYear", null)
         return output
     }
 
     /**
      * Get distribution of compilers.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfCompilers(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfCompilers', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfCompilers", null)
         return output
     }
 
     /**
      * Get distribution of proglangs.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfProglangs(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfProglangs', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfProglangs", null)
         return output
     }
 
     /**
      * Get distribution of registered users by year.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfUsersByYear(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfUsersByYear', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfUsersByYear", null)
         return output
     }
 
     /**
      * Get distribution of registered users by country.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfUsersByCountry(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfUsersByCountry', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfUsersByCountry", null)
         return output
     }
 
     /**
      * Get distribution of registered users by submissions using a custom bucket size.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfUsersBySubmissions(data: number): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfUsersBySubmissions', data)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfUsersBySubmissions", data)
         return output
     }
 
     /**
      * Get ranking of users.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      * ‼️ Warning: Input type is not correct
      */
     async getRankingOfUsers(limit: number): Promise<UserRanking> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getRankingOfUsers', limit)
+        const [output, ofiles] = await this.root.execute("admin.stats.getRankingOfUsers", limit)
         return output
     }
 
     /**
      * Get distribution of submissions by hour.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByHour(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByHour', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByHour", null)
         return output
     }
 
     /**
      * Get distribution of submissions by proglang.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByProglang(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByProglang', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByProglang", null)
         return output
     }
 
     /**
      * Get distribution of submissions by compiler.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByCompiler(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByCompiler', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByCompiler", null)
         return output
     }
 
     /**
      * Get distribution of submissions by weekday.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByWeekday(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByWeekday', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByWeekday", null)
         return output
     }
 
     /**
      * Get distribution of submissions by year.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByYear(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByYear', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByYear", null)
         return output
     }
 
     /**
      * Get distribution of submissions by year for a proglang.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByYearForProglang(proglang: string): Promise<Record<string, number>> {
         const [output, ofiles] = await this.root.execute(
-            'admin.stats.getDistributionOfSubmissionsByYearForProglang',
+            "admin.stats.getDistributionOfSubmissionsByYearForProglang",
             proglang,
         )
         return output
@@ -6122,33 +7110,33 @@ class Module_admin_stats {
     /**
      * Get distribution of submissions by day.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfSubmissionsByDay(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfSubmissionsByDay', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfSubmissionsByDay", null)
         return output
     }
 
     /**
      * Get heatmap calendar of submissions.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getHeatmapCalendarOfSubmissions(data: DateRange): Promise<any> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getHeatmapCalendarOfSubmissions', data)
+        const [output, ofiles] = await this.root.execute("admin.stats.getHeatmapCalendarOfSubmissions", data)
         return output
     }
 
     /**
      * Get distribution of domains of users' emails.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getDistributionOfDomains(): Promise<Record<string, number>> {
-        const [output, ofiles] = await this.root.execute('admin.stats.getDistributionOfDomains', null)
+        const [output, ofiles] = await this.root.execute("admin.stats.getDistributionOfDomains", null)
         return output
     }
 }
@@ -6168,66 +7156,66 @@ class Module_admin_problems {
     /**
      * Get summary for a problem.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getProblemSummary(problem_id: string): Promise<ProblemSummary | null> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getProblemSummary', problem_id)
+        const [output, ofiles] = await this.root.execute("admin.problems.getProblemSummary", problem_id)
         return output
     }
 
     /**
      * Get list of problems with summary.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getProblemsWithSummary(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getProblemsWithSummary', null)
+        const [output, ofiles] = await this.root.execute("admin.problems.getProblemsWithSummary", null)
         return output
     }
 
     /**
      * Get list of problems without summary.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getProblemsWithoutSummary(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getProblemsWithoutSummary', null)
+        const [output, ofiles] = await this.root.execute("admin.problems.getProblemsWithoutSummary", null)
         return output
     }
 
     /**
      * Get solution tags for an abstract problem.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAbstractProblemSolutionTags(data: { problem_nm: string }): Promise<SolutionTags | null> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getAbstractProblemSolutionTags', data)
+        const [output, ofiles] = await this.root.execute("admin.problems.getAbstractProblemSolutionTags", data)
         return output
     }
 
     /**
      * Get list of abstract problems with solution tags.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAbstractProblemsWithSolutionTags(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getAbstractProblemsWithSolutionTags', null)
+        const [output, ofiles] = await this.root.execute("admin.problems.getAbstractProblemsWithSolutionTags", null)
         return output
     }
 
     /**
      * Get list of abstract problems without solution tags.
      *
-     * 🗂️ Domains: jutge, exam, contest
+     * 🗂️ Domains: jutge
      * 🔐 Authentication: admin
      */
     async getAbstractProblemsWithoutSolutionTags(): Promise<string[]> {
-        const [output, ofiles] = await this.root.execute('admin.problems.getAbstractProblemsWithoutSolutionTags', null)
+        const [output, ofiles] = await this.root.execute("admin.problems.getAbstractProblemsWithoutSolutionTags", null)
         return output
     }
 }

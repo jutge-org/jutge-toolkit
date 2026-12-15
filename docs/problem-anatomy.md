@@ -22,8 +22,6 @@ Most problems are meant to be solved by a complete program that reads from stand
 
 A certain class of programming languages can have their input test cases be replaced by expressions that are evaluated directly rather than data that is read. This is the case for the RunPython, RunHaskell, or RunClojure programming languages.
 
-A problem may also contain **awards**, which are images and text that users receive when they solve the problem for the first time. These awards are meant to motivate users and recognize their achievements.
-
 There are four types of problems in Jutge.org:
 
 - **Standard problems**: The most common type of problems, where users submit complete programs that read from standard input and write to standard output. This type of problem also includes **function problems**: Problems where users must implement specific functions or methods that will be called by a provided main program.
@@ -457,14 +455,6 @@ The following scores file gives 10 points to submissions passing all sample test
 ```
 
 Overlapping prefixes can be used to create more complex scoring schemes.
-
-## Awards
-
-Jutge.org offers awards to users in specific circumstances. Problem awards are images with a caption and a short description. In the case that a problem contains an image file `award.png` and (optionally) an HTML file `award.html`, users who get the problem accepted for the first time will receive that award.
-
-The `award.png` image file should be a square image in PNG format with a transparent or white background (preferably) of size 200x200 pixels or more. Clip art and colorful images are preferred; no offensive images should be used.
-
-The `award.html` file should contain a description of the award using simple HTML code. If `award.html` is missing but `award.png` exists, a default description will be provided by the system.
 
 ## The `tags.yml` file
 

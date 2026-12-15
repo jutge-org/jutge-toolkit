@@ -213,18 +213,6 @@ jtk generate solutions python java cc
 jtk generate generators --all
 ```
 
-**Generate award image:**
-
-```bash
-jtk generate award.png "A golden trophy on a blue background"
-```
-
-**Generate award message:**
-
-```bash
-jtk generate award.html
-```
-
 ### Cleaning Up
 
 Remove temporary and generated files:

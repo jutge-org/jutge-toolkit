@@ -216,7 +216,7 @@ Runs the update flow with optional flags:
 
 ## `generate`
 
-**Purpose:** Use **JutgeAI** (requires being logged in to Jutge) to generate drafts: full problems, translations, statements from code, alternative solutions, mains, test generators, or award assets.
+**Purpose:** Use **JutgeAI** (requires being logged in to Jutge) to generate drafts: full problems, translations, statements from code, alternative solutions, mains, and test generators.
 
 Running **`jtk generate`** with no subcommand prints help.
 
@@ -304,32 +304,6 @@ Running **`jtk generate`** with no subcommand prints help.
 - **`--all`** — All three.
 - **`-d`, `--directory <path>`** — Problem directory (default: `.`).
 - **`-o`, `--output <path>`** — Output filename pattern (default: `generator-{{type}}.py`).
-- **`-m`, `--model <model>`** — AI model (default: from settings).
-
-### `generate award.png`
-
-**Purpose:** Generate an **award image** (shown when a user solves the problem) via an image model.
-
-**Arguments:**
-
-- **`[prompt]`** — What to depict; if empty, a default prompt is used.
-
-**Options:**
-
-- **`-d`, `--directory <path>`** — Problem directory (default: `.`).
-- **`-m`, `--model <model>`** — Image model (default: `openai/gpt-image-2.5-sunburst`).
-
-### `generate award.html`
-
-**Purpose:** Generate a short **award message** (HTML) for successful solvers.
-
-**Arguments:**
-
-- **`[prompt]`** — Instructions for the message (default prompt is built in).
-
-**Options:**
-
-- **`-d`, `--directory <path>`** — Problem directory (default: `.`).
 - **`-m`, `--model <model>`** — AI model (default: from settings).
 
 ---

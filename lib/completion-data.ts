@@ -45,8 +45,6 @@ export const generateSubcommands = [
     'solutions',
     'mains',
     'generators',
-    'award.png',
-    'award.html',
 ] as const
 
 /** config subcommands */
