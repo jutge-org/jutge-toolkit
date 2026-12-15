@@ -102,7 +102,10 @@ async function submitOneFile(
         `Submitting ${sourceFileUrl} to problem ${problem_id_url} with compiler ${compiler_id_url} and annotation ${annotation}`,
         async () => {
             const file = await createFileFromPath(fullPath, 'text/plain')
-            const out = await jutge.student.submissions.submitFull({ problem_id, compiler_id, annotation }, file)
+            const out = await jutge.student.submissions.submitFull(
+                { problem_id, compiler_id, annotation, extraSubmissionInfo: null },
+                [file],
+            )
             entry = { sourceFile, submission_id: out.submission_id }
             const url = `https://jutge.org/problems/${problem_id}/submissions/${out.submission_id}`
             tui.url(url)

@@ -81,7 +81,7 @@ const FuncsSpecification = z.object({
     specification: z.string(),
     author: z.string().default('Unknown'),
     email: z.string().default('unknown'),
-    golden_proglang: z.string(),
+    golden_proglang: z.enum(['py', 'hs', 'clj']),
     original_language: z.string(),
     more_languages: z.array(z.string()),
 })

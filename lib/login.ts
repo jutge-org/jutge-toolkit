@@ -21,7 +21,7 @@ import { input, password as input_password, select } from '@inquirer/prompts'
 import envPaths from 'env-paths'
 import { exists } from 'fs/promises'
 import { join } from 'path'
-import { JutgeApiClient, type Profile } from './jutge_api_client'
+import { JutgeApiClient, type Meta, type Profile } from './jutge_api_client'
 import { settings } from './settings'
 import tui from './tui'
 import { Credentials } from './types'
@@ -117,17 +117,17 @@ async function askPassword(email: string): Promise<string | undefined> {
     return await input_password({ message: `Jutge.org password for ${email}:` })
 }
 
-async function findToken(): Promise<string | undefined> {
+async function findToken(): Promise<Meta | undefined> {
     tui.tryTo('Try to get token from JUTGE_TOKEN environment variable')
     const fromEnv = process.env.JUTGE_TOKEN
     if (fromEnv) {
         tui.trySuccess()
-        return fromEnv
+        return { token: fromEnv, user_uid: '' }
     }
     tui.tryFailure()
 
     tui.tryTo('Try to get token from credentials file')
-    const fromFile = await getTokenFromFile()
+    const fromFile = await getMetaFromFile()
     if (fromFile) {
         tui.trySuccess()
         return fromFile
@@ -137,12 +137,12 @@ async function findToken(): Promise<string | undefined> {
     return undefined
 }
 
-async function getTokenFromFile(): Promise<string | undefined> {
+async function getMetaFromFile(): Promise<Meta | undefined> {
     const credentials = await getCredentialsFromFile()
     if (!credentials) return undefined
     const activeCredential = Object.values(credentials).find((c) => c.active === true)
-    if (!activeCredential) return undefined
-    return activeCredential.token
+    if (!activeCredential?.token) return undefined
+    return { token: activeCredential.token, user_uid: activeCredential.user_uid }
 }
 
 async function getCredentialsFromFileReal(): Promise<Credentials | undefined> {
@@ -172,9 +172,8 @@ async function showMiniProfile(jutge: JutgeApiClient): Promise<void> {
 async function loginToJutge(jutge: JutgeApiClient): Promise<void> {
     // returns the name of the logged in user
 
-    const token = await findToken()
-    if (token) {
-        const meta = { token }
+    const meta = await findToken()
+    if (meta) {
         jutge.meta = meta
         return
     }

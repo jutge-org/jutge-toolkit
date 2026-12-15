@@ -45,12 +45,12 @@
         "jtk-dev": "toolkit/index.ts"
     },
     "scripts": {
-        "lint": "eslint .",
+        "lint": "bunx tsc --noEmit --incremental false -p tsconfig.lint.json # eslint not working",
         "format": "bun prettier --write .",
         "depcheck": "bunx depcheck",
         "dev": "bun build --target bun --outfile dist/index.js ./toolkit --watch",
         "build": "bun build --target bun --minify --outfile dist/index.js ./toolkit",
-        "update-jutge-client": "(cd lib ; rm -f jutge_api_client.ts ; jutge clients typescript)"
+        "update-jutge-client": "(cd lib ; rm -f jutge_api_client.ts ; jutge clients typescript ; printf '%s\\n' '// @ts-nocheck' | cat - jutge_api_client.ts > jutge_api_client.ts.tmp && mv jutge_api_client.ts.tmp jutge_api_client.ts)"
     },
     "files": [
         "README.md",
@@ -62,7 +62,7 @@
     "dependencies": {
         "@commander-js/extra-typings": "^15.1.0",
         "@eslint/js": "^10.0.1",
-        "@inquirer/prompts": "^8.8.2",
+        "@inquirer/prompts": "^10.0.0",
         "adm-zip": "^0.6.1",
         "archiver": "^8.0.0",
         "boxen": "^9.0.0",

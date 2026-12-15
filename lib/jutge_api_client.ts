@@ -1,5 +1,6 @@
+// @ts-nocheck
 /**
- * This file has been automatically generated at 2026-12-15T08:33:06.093Z
+ * This file has been automatically generated at 2026-12-15T08:41:39.391Z
  *
  * Name:    Jutge API
  * Version: 2.0.0

@@ -185,7 +185,7 @@ async function runWatch(maker: Maker): Promise<void> {
             if (ymlSchema) {
                 const results = await lintDirectories([directory])
                 if (results.length > 0) {
-                    await printLintResults(results, [directory])
+                    printLintResults(results)
                 }
             }
             const problem: Problem = maker.problem
@@ -367,7 +367,7 @@ async function runWatch(maker: Maker): Promise<void> {
                         if (results.length === 0) {
                             tui.warning(noProblemDirsMessage)
                         } else {
-                            await printLintResults(results, [directory])
+                            printLintResults(results)
                         }
                     } catch (e) {
                         tui.error(e instanceof Error ? e.message : String(e))
