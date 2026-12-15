@@ -14,14 +14,32 @@ export function getTitleFromStatement(statement: string): string | null {
     return null
 }
 
-export async function getIOPromptForProglang(proglang: string): Promise<string> {
-    const location = join(projectDir(), 'assets', 'prompts', 'io', 'proglangs', `io-${proglang}.md`)
+export type ProglangPromptKind = 'io' | 'funcs'
+
+export async function getProglangPrompt(kind: ProglangPromptKind, proglang: string): Promise<string> {
+    const location = join(projectDir(), 'assets', 'prompts', kind, 'proglangs', `${proglang}.md`)
     if (await exists(location)) {
         return await readText(location)
-    } else {
-        tui.warning(`Prompt for ${proglang} not found at ${location}`)
-        return ''
     }
+    tui.warning(`Prompt for ${proglang} not found at ${location}`)
+    return ''
+}
+
+export async function getIOPromptForProglang(proglang: string): Promise<string> {
+    return getProglangPrompt('io', proglang)
+}
+
+export async function getFuncsPromptForProglang(proglang: string): Promise<string> {
+    return getProglangPrompt('funcs', proglang)
+}
+
+/** Adds language-specific instructions only when a prompt file exists. */
+export function appendProglangInstructions(base: string, proglangPrompt: string): string {
+    const trimmed = proglangPrompt.trim()
+    if (!trimmed) {
+        return base.trimEnd()
+    }
+    return `${base.trimEnd()}\n\n${trimmed}\n`
 }
 
 /*

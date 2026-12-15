@@ -1,5 +1,5 @@
 import * as prompts from '@inquirer/prompts'
-import { exists, mkdir } from 'fs/promises'
+import { mkdir } from 'fs/promises'
 import Handlebars from 'handlebars'
 import checkboxPlus from 'inquirer-checkbox-plus-plus'
 import { join } from 'path'
@@ -15,7 +15,7 @@ import {
     priceEurTaxFromTokens,
 } from './aiclient'
 import { languageNames, proglangNames } from './data'
-import { getTitleFromStatement, listify } from './helpers'
+import { getFuncsPromptForProglang, getTitleFromStatement, listify } from './helpers'
 import type { JutgeApiClient, LlmUsageEntry } from './jutge_api_client'
 import { settings } from './settings'
 import tui from './tui'
@@ -369,7 +369,7 @@ class FuncsProblemGenerator {
         return await tui.section(`Generating solution in ${proglang}`, async () => {
             const [solutionPromptTemplate, proglangPrompt] = await Promise.all([
                 readText(promptsPath('funcs', 'creators', 'create-solution.tpl.txt')),
-                getPromptForProglang(this.spec.golden_proglang),
+                getFuncsPromptForProglang(this.spec.golden_proglang),
             ])
             const solutionPrompt = Handlebars.compile(solutionPromptTemplate)({
                 proglang: proglang,
@@ -566,15 +566,5 @@ The following items are **estimations** from token counts and used models.
 
             await writeTextInDir(path, 'README.md', this.problemReadme)
         })
-    }
-}
-
-async function getPromptForProglang(proglang: string): Promise<string> {
-    const location = join(projectDir(), 'assets', 'prompts', 'funcs', 'proglangs', `${proglang}.md`)
-    if (await exists(location)) {
-        return await readText(location)
-    } else {
-        tui.warning(`Prompt for ${proglang} not found at ${location}`)
-        return ''
     }
 }
