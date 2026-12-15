@@ -2,6 +2,7 @@ import { exists, glob, stat } from 'fs/promises'
 import { join, normalize, resolve } from 'path'
 import { languageNames } from './data'
 import { findRealDirectories } from './helpers'
+import { findInpCorCoherenceProblems } from './inp-cor-check'
 import { Handler, ProblemInfo, ProblemLangYml } from './types'
 import { readTextInDir, readYamlInDir } from './utils'
 import { ZodError } from 'zod'
@@ -340,7 +341,7 @@ async function validateTestCasePairs(
             issues.push(
                 err(
                     'MISSING_COR',
-                    `Each .inp must have a matching .cor file. Run "jtk make cor" to generate.`,
+                    `Each .inp must have a matching .cor file. Run "jtk make" to generate.`,
                     `${base}.inp / ${base}.cor`,
                 ),
             )
@@ -365,6 +366,35 @@ async function validateTestCasePairs(
     }
 
     return { inpBases, corBases }
+}
+
+async function validateInpCorCoherence(dir: string, issues: LintIssue[], pass: LintPassCallback): Promise<void> {
+    const problems = await findInpCorCoherenceProblems(dir)
+    const staleBases = new Set<string>()
+
+    for (const problem of problems) {
+        if (problem.kind === 'cor_not_newer') {
+            const base = problem.corFile.replace(/\.cor$/, '')
+            staleBases.add(base)
+            issues.push(
+                err(
+                    'COR_NOT_NEWER',
+                    `${problem.corFile} is not newer than ${problem.inpFile}. Run "jtk make" to regenerate.`,
+                    problem.corFile,
+                ),
+            )
+        }
+    }
+
+    const corBases = new Set(
+        (await Array.fromAsync(glob('*.cor', { cwd: dir }))).map((f) => f.replace(/\.cor$/, '')),
+    )
+    for (const inpFile of await Array.fromAsync(glob('*.inp', { cwd: dir }))) {
+        const base = inpFile.replace(/\.inp$/, '')
+        if (corBases.has(base) && !staleBases.has(base)) {
+            pass('INP_COR_COHERENCE', `${base}.cor is newer than ${base}.inp`, `${base}.inp`)
+        }
+    }
 }
 
 const COR_SIZE_WARN_BYTES = 2 * 1024 * 1024
@@ -458,6 +488,7 @@ async function validateSolutionAndTestCases(
 ): Promise<void> {
     await validateSolutionFiles(dir, issues, pass)
     const { inpBases, corBases } = await validateTestCasePairs(dir, issues, pass)
+    await validateInpCorCoherence(dir, issues, pass)
     await validateLargeCorWithoutOps(dir, inpBases, corBases, issues, pass)
     await validateOpsFiles(dir, issues, pass)
     await validateSampleStatementConsistency(dir, languages, inpBases, issues, pass)

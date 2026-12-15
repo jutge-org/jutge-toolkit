@@ -103,7 +103,7 @@ export async function complete(words: string[], curWordIndex: number): Promise<C
         case 'doctor':
         case 'about':
         case 'upgrade':
-            return { words: filterLongOptions(['--directory', '--help'], curWord) }
+            return { words: filterLongOptions(['--directory', '--nolint', '--help'], curWord) }
         case 'clean': {
             const opts = ['--directories', '--all', '--force', '--dry-run', '--help']
             return { words: filterLongOptions(opts, curWord) }

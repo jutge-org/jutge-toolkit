@@ -112,9 +112,12 @@ The sections below describe each command in more detail.
 
 **Tip:** Run **`clean`** first so you do not upload unnecessary build artifacts (unless you intend to).
 
+By default, **`upload`** runs **`lint`** first. Lint **errors** abort the upload; lint **warnings** prompt for confirmation before continuing. Suggestions do not block upload.
+
 **Options:**
 
 - **`-d`, `--directory <directory>`** — Problem directory (default: `.`).
+- **`--nolint`** — Skip linting before upload.
 
 ---
 
@@ -348,6 +351,8 @@ Running **`jtk generate`** with no subcommand prints help.
 ## `lint`
 
 **Purpose:** **Validate** your problem folder: configuration (`handler.yml`, schemas, …) and related rules. Use this to catch mistakes before **`make`** or **`upload`**.
+
+Among other checks, **`lint`** verifies that each `.inp` has a matching `.cor` and that each `.cor` is **newer** than its `.inp` (**`upload`** runs **`lint`** by default).
 
 **Options:**
 

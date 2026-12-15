@@ -1,15 +1,45 @@
 // TODO: improve the use of the email to ensure the user is the owner of the problem
 
+import { confirm } from '@inquirer/prompts'
 import { exists, glob, mkdir } from 'fs/promises'
 import { basename, join, normalize, resolve, sep } from 'path'
 import { JutgeApiClient } from './jutge_api_client'
+import { lintDirectory } from './lint'
+import { printLintResults } from './lint-report'
 import { getLoggedInJutgeClient } from './login'
 import tui from './tui'
 import { ProblemInfo } from './types'
 import { createFileFromPath, nanoid12, nanoid8, readYaml, toolkitPrefix, writeYamlInDir } from './utils'
 import { createZipFromFiles, type FileToArchive } from './zip-creation'
 
-export async function uploadProblemInDirectory(directory: string): Promise<void> {
+export interface UploadOptions {
+    nolint?: boolean
+}
+
+async function lintBeforeUpload(directory: string): Promise<boolean> {
+    return await tui.section(`Linting ${tui.hyperlink(resolve(directory))} before upload`, async () => {
+        const result = await lintDirectory(directory)
+        const { hasError, warningCount } = printLintResults([result])
+        if (hasError) {
+            tui.error('Upload aborted: fix lint errors, or use `--nolint` to skip linting.')
+            return false
+        }
+        if (warningCount > 0) {
+            const uploadAnyway = await confirm({
+                message: `Lint reported ${warningCount} warning(s). Upload anyway?`,
+                default: false,
+            })
+            if (!uploadAnyway) {
+                tui.warning('Upload cancelled.')
+                return false
+            }
+        }
+        return true
+    })
+}
+
+export async function uploadProblemInDirectory(directory: string, options: UploadOptions = {}): Promise<void> {
+    const { nolint = false } = options
     //
 
     function accept(file: string): boolean {
@@ -35,6 +65,11 @@ export async function uploadProblemInDirectory(directory: string): Promise<void>
     const dir = resolve(directory)
     if (!dir.endsWith('.pbm')) {
         throw new Error(`Directory ${directory} is not a problem directory (missing .pbm suffix)`)
+    }
+
+    if (!nolint) {
+        const ok = await lintBeforeUpload(dir)
+        if (!ok) return
     }
 
     const zipDir = join(directory, toolkitPrefix() + '-zip', nanoid8())
